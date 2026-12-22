@@ -1,0 +1,78 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Launch Lens</title>
+<style>
+:root{--ink:#101a3d;--blue:#2448e8}*{box-sizing:border-box}
+body{margin:0;font-family:Sora,"Avenir Next",system-ui,sans-serif;color:var(--ink);background:#e8edf8;min-height:100vh;padding:20px}
+.glass{background:rgba(255,255,255,.42);backdrop-filter:blur(18px) saturate(1.8);border:1px solid #fff;box-shadow:inset 0 1px 12px #fff,0 20px 40px #1b2a5e22;border-radius:24px}
+header,main{max-width:1180px;margin:auto;position:relative}header{display:flex;gap:8px;flex-wrap:wrap;align-items:center;padding:10px 18px;margin-bottom:20px}header b{margin-right:auto}
+button,input{font:inherit;color:inherit;border:1px solid #fff;border-radius:99px;padding:10px 16px;background:#fff8}button{cursor:pointer}button[aria-pressed=true],.solid{background:var(--ink);color:#fff}:focus-visible{outline:3px solid var(--blue)}
+main{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:28px;align-items:start}h1{font-size:44px;line-height:1.05;margin:8px 0 18px}
+form{display:flex;gap:8px;margin-bottom:12px}input{flex:1;min-width:0}
+#list{display:grid;gap:10px;max-height:62vh;overflow:auto;padding:4px}.row{text-align:left;border-radius:20px;padding:14px 18px;overflow-wrap:anywhere}.row small{display:block;margin-top:4px}
+#stage{position:sticky;top:20px;padding:30px;min-height:600px;isolation:isolate}
+#orb{position:absolute;inset:30px;border-radius:50%;z-index:-1;background:conic-gradient(from 40deg,#2448e8,#7fd4ff,#ffb257,#ff6a3d,#2448e8);transform:perspective(900px) rotateX(var(--x,0deg)) rotateY(var(--y,0deg));transition:transform .2s;box-shadow:inset -30px -40px 80px #101a3d66,inset 30px 30px 60px #fff9}
+#lens{padding:28px;overflow-wrap:anywhere}dl{display:grid;grid-template-columns:auto 1fr;gap:8px 16px}dd{margin:0;text-align:right;font-weight:600}
+#toast{position:fixed;right:20px;bottom:20px;padding:14px 20px;max-width:340px}#toast:empty{display:none}
+@media(max-width:800px){main{grid-template-columns:minmax(0,1fr)}h1{font-size:34px}#stage{position:static;padding:14px;min-height:0}}
+@media(prefers-reduced-motion:reduce){#orb{transition:none;transform:none}}
+</style></head><body>
+<header class="glass"><b>Launch Lens</b>
+<button data-v="live" aria-pressed="true">Live</button><button data-v="watch" aria-pressed="false">Watchlist</button><button data-v="out" aria-pressed="false">Outcomes</button><button data-v="wal" aria-pressed="false">Creators</button>
+<button id="pause">Pause feed</button><button id="exp">Export data</button></header>
+<main><section><h1>Look closer at every launch</h1>
+<form id="find"><input id="mint" aria-label="Token mint address" placeholder="Paste a token mint"><button class="solid">Inspect</button></form>
+<p id="status" role="status">Connecting…</p><div id="list"></div></section>
+<section id="stage"><div id="orb"></div><div id="lens" class="glass" aria-live="polite">Select a launch to put it under the lens.</div></section></main>
+<div id="toast" class="glass" role="alert"></div>
+<script>
+const $=s=>document.querySelector(s),KEY='launchlens';
+let db={t:{},w:[]};try{db=JSON.parse(localStorage.getItem(KEY))||db}catch{}
+let view='live',sel=null,paused=false,feed=[],ws;
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(db))}catch{toast('Could not save. Browser storage is full or blocked.')}};
+const el=(tag,text,cls)=>{const e=document.createElement(tag);if(text!=null)e.textContent=text;if(cls)e.className=cls;return e};
+const usd=n=>n==null?'Not available':'$'+Number(n).toLocaleString('en-US',{maximumSignificantDigits:4});
+const pct=t=>t.first&&t.last?(t.last/t.first-1)*100:null;
+const fmt=p=>p==null?'no price yet':(p>=0?'+':'')+p.toFixed(1)+'%';
+function toast(m){$('#toast').textContent=m;clearTimeout(toast.h);toast.h=setTimeout(()=>$('#toast').textContent='',6000)}
+const rec=(mint,x={})=>db.t[mint]=Object.assign(db.t[mint]||{mint,seen:Date.now(),name:mint.slice(0,6)},x);
+function row(t,sub){const b=el('button',null,'row glass');b.append(el('b',t.name),el('small',sub));b.setAttribute('aria-pressed',sel===t.mint);b.onclick=()=>inspect(t.mint);return b}
+function render(){const L=$('#list');let items=[];
+if(view==='live')items=feed.map(m=>row(db.t[m],'Seen '+new Date(db.t[m].seen).toLocaleTimeString()+(db.t[m].migrated?' · migrated':'')));
+if(view==='watch')items=db.w.map(m=>row(db.t[m],'Since first price: '+fmt(pct(db.t[m]))));
+if(view==='out'){const a=Object.values(db.t).filter(t=>pct(t)!=null).sort((x,y)=>pct(y)-pct(x));
+ if(a.length)items.push(el('p',`${a.length} priced tokens, ${a.filter(t=>pct(t)>0).length} up since first recorded`));
+ items.push(...a.map(t=>row(t,`${fmt(pct(t))} · starting liquidity ${usd(t.liq)}`)))}
+if(view==='wal'){const c={};Object.values(db.t).forEach(t=>{if(t.creator)(c[t.creator]??=[]).push(t)});
+ items=Object.entries(c).sort((a,b)=>b[1].length-a[1].length).slice(0,50).map(([w,a])=>row({mint:a.at(-1).mint,name:w},`${a.length} launches seen, ${a.filter(t=>t.migrated).length} migrations seen. Opens latest launch.`))}
+L.replaceChildren(...(items.length?items:[el('p',{live:'Waiting for new launches.',watch:'Nothing watched yet. Inspect a token, then choose Watch.',out:'No outcomes yet. Inspected and watched tokens appear once priced.',wal:'No creator wallets recorded yet.'}[view])]))}
+async function get(u){const r=await fetch(u,{signal:AbortSignal.timeout(10000)});if(!r.ok)throw Error(r.status);return r.json()}
+function price(mint,pairs){const p=pairs.filter(p=>p.baseToken?.address===mint).sort((a,b)=>(b.liquidity?.usd||0)-(a.liquidity?.usd||0))[0];if(!p)return;
+const n=+p.priceUsd;const t=rec(mint,{name:p.baseToken.symbol||mint.slice(0,6)});if(n){t.first??=n;t.liq??=p.liquidity?.usd;t.last=n}return p}
+async function inspect(mint){sel=mint;rec(mint);render();const L=$('#lens');L.replaceChildren(el('p','Looking up token…'));
+const [m,r]=await Promise.allSettled([get('https://api.dexscreener.com/tokens/v1/solana/'+mint),get(`https://api.rugcheck.xyz/v1/tokens/${mint}/report/summary`)]);
+if(sel!==mint)return;const p=m.status==='fulfilled'?price(mint,m.value):null,t=db.t[mint];save();render();
+const d=el('dl'),add=(k,v)=>d.append(el('dt',k),el('dd',v));
+if(p){add('Price',usd(p.priceUsd));add('Liquidity',usd(p.liquidity?.usd));add('24h volume',usd(p.volume?.h24));add('24h buys / sells',`${p.txns?.h24?.buys??'?'} / ${p.txns?.h24?.sells??'?'}`);add('Since first price',fmt(pct(t)))}
+else add('Market',m.status==='rejected'?'Lookup failed. Try again.':'No trading pair listed yet');
+const risks=r.status==='fulfilled'?r.value.risks:null;
+add('Risk check',!risks?'Unavailable. Not a pass.':risks.length?risks.map(x=>x.name).join(', '):'No risks reported. Not a guarantee.');
+const w=el('button',db.w.includes(mint)?'Stop watching':'Watch token','solid');w.id='watch';
+w.onclick=()=>{const on=db.w.includes(mint);db.w=on?db.w.filter(x=>x!==mint):[...db.w,mint];t.base=t.last;save();w.textContent=on?'Watch token':'Stop watching';render()};
+const re=el('button','Refresh');re.onclick=()=>inspect(mint);
+L.replaceChildren(el('h2',t.name),el('small',mint),d,w,' ',re)}
+async function poll(){if(!db.w.length)return;for(let i=0;i<db.w.length;i+=30){try{const a=db.w.slice(i,i+30),x=await get('https://api.dexscreener.com/tokens/v1/solana/'+a.join(','));
+a.forEach(m=>{price(m,x);const t=db.t[m];t.base??=t.last;if(t.base&&Math.abs(t.last/t.base-1)>=.2){toast(`${t.name} moved ${fmt((t.last/t.base-1)*100)} since your last alert level`);t.base=t.last}})}catch{toast('Watchlist update failed. Retrying in 30 seconds.')}}save();if(view!=='live')render()}
+function connect(){ws=new WebSocket('wss://pumpportal.fun/api/data');
+ws.onopen=()=>{$('#status').textContent=paused?'Feed paused':'Live feed connected';['subscribeNewToken','subscribeMigration'].forEach(method=>ws.send(JSON.stringify({method})))};
+ws.onclose=()=>{$('#status').textContent='Feed disconnected. Retrying in 5 seconds.';setTimeout(connect,5000)};
+ws.onmessage=e=>{let d;try{d=JSON.parse(e.data)}catch{return}if(!d.mint)return;
+if(d.txType==='create'){if(paused)return;rec(d.mint,{name:d.symbol||d.name||d.mint.slice(0,6),creator:d.traderPublicKey});feed=[d.mint,...feed].slice(0,60)}
+else{const t=rec(d.mint,{migrated:true});if(db.w.includes(d.mint))toast(t.name+' migrated to a pool')}
+const k=Object.keys(db.t);if(k.length>1500)k.filter(m=>!db.w.includes(m)&&!feed.includes(m)&&m!==sel).slice(0,300).forEach(m=>delete db.t[m]);
+save();if(view==='live'||view==='wal')render()}}
+document.querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>{view=b.dataset.v;document.querySelectorAll('[data-v]').forEach(x=>x.setAttribute('aria-pressed',x===b));render()});
+$('#pause').onclick=e=>{paused=!paused;e.target.textContent=paused?'Resume feed':'Pause feed';$('#status').textContent=paused?'Feed paused':ws.readyState===1?'Live feed connected':'Connecting…'};
+$('#find').onsubmit=e=>{e.preventDefault();const m=$('#mint').value.trim();/^[1-9A-HJ-NP-Za-km-z]{32,44}$/.test(m)?inspect(m):toast('That is not a valid Solana mint address.')};
+$('#exp').onclick=()=>{const a=el('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(db,null,1)],{type:'application/json'}));a.download='launch-lens-data.json';a.click()};
+$('#stage').onpointermove=e=>{const r=e.currentTarget.getBoundingClientRect(),o=$('#orb').style;o.setProperty('--y',((e.clientX-r.left)/r.width-.5)*20+'deg');o.setProperty('--x',(.5-(e.clientY-r.top)/r.height)*20+'deg')};
+render();connect();setInterval(poll,30000);
+</script></body></html>
