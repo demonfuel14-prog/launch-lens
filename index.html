@@ -33,13 +33,16 @@ button,input,select{border-radius:10px}header,.glass{border-radius:16px}.filters
 @keyframes drop{from{transform:translateY(-90px) scale(.5);opacity:0}}#pic{animation:drop .45s ease-out}
 @media(min-width:1200px){header,main{max-width:2000px}main{grid-template-columns:minmax(300px,1fr) minmax(0,2.4fr)}#stage{position:relative;top:0;padding:0}#orb{left:25%}#lens{margin:0;padding:0;background:none;border:0;box-shadow:none;backdrop-filter:none;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;align-items:start}#lens>p{margin-top:360px;grid-column:1}#front,#side{padding:22px;background:#fff9;border:1px solid #fff;border-radius:16px}#front{margin-top:250px}}
 @media(max-width:800px){.filters{order:4}}@media(prefers-reduced-motion:reduce){#pic{animation:none}}
+summary{cursor:pointer;padding:10px 0;font-weight:600}:focus-visible{outline:3px solid var(--blue)}
+@media(min-width:1200px){#side{max-height:calc(100vh - 140px);overflow:auto}}@media(min-width:2200px){body{zoom:1.2}}
+@media(max-width:800px){body{padding-bottom:130px}#stats{grid-template-columns:repeat(2,minmax(0,1fr))}header{flex-wrap:wrap;overflow:visible;gap:4px;padding:8px}header button{flex:1 0 22%;padding:8px 4px;font-size:13px}#toast{bottom:135px}#more{order:4}.filters select{flex:1 0 45%}}
 </style><script defer src="https://cdn.jsdelivr.net/npm/lightweight-charts@4.2.0/dist/lightweight-charts.standalone.production.js"></script></head><body>
 <header class="glass"><b>Launch Lens</b>
 <button data-v="live" aria-pressed="true">Live</button><button data-v="watch" aria-pressed="false">Watchlist</button><button data-v="out" aria-pressed="false">Outcomes</button><button data-v="wal" aria-pressed="false">Creators</button>
 <button data-v="smart" aria-pressed="false">Wallets</button><button id="pause">Pause feed</button><button id="exp">Export data</button></header>
 <main><div id="stats"></div><section><h1>Look closer at every launch</h1>
 <form id="find"><input id="mint" aria-label="Token mint address" placeholder="Paste a token mint"><button class="solid">Inspect</button></form>
-<div class="tools"><input id="q" aria-label="Filter the feed" placeholder="Filter by name"><select id="sort" aria-label="Sort feed"><option value="new">Newest</option><option value="cap">Largest market cap</option></select></div><div class="filters"><select id="fage" aria-label="Age"><option value="0">Any age</option><option value="5">Under 5 min</option><option value="30">Under 30 min</option></select><select id="fcap" aria-label="Market cap"><option value="0">Any cap</option><option value="40">40+ SOL</option><option value="100">100+ SOL</option></select><select id="fdev" aria-label="Dev's past launches"><option value="0">Any dev</option><option value="1">First launch seen</option><option value="2">Repeat devs</option></select><select id="fsoc" aria-label="Socials"><option value="0">Socials or not</option><option value="1">Has socials</option></select><select id="thr" aria-label="Price alert size"><option value="0.2">Alert at 20%</option><option value="0.1">Alert at 10%</option><option value="0.5">Alert at 50%</option></select></div><p id="status" role="status">Connecting…</p><div id="list"></div></section>
+<div class="tools"><input id="q" aria-label="Filter the feed" placeholder="Filter by name"><select id="sort" aria-label="Sort feed"><option value="new">Newest</option><option value="cap">Largest market cap</option></select></div><details id="more"><summary>Filters and alerts</summary><div class="filters"><select id="fage" aria-label="Age"><option value="0">Any age</option><option value="5">Under 5 min</option><option value="30">Under 30 min</option></select><select id="fcap" aria-label="Market cap"><option value="0">Any cap</option><option value="40">40+ SOL</option><option value="100">100+ SOL</option></select><select id="fdev" aria-label="Dev's past launches"><option value="0">Any dev</option><option value="1">First launch seen</option><option value="2">Repeat devs</option></select><select id="fsoc" aria-label="Socials"><option value="0">Socials or not</option><option value="1">Has socials</option></select><select id="thr" aria-label="Price alert size"><option value="0.2">Alert at 20%</option><option value="0.1">Alert at 10%</option><option value="0.5">Alert at 50%</option></select></div></details><p id="status" role="status">Connecting…</p><div id="list"></div></section>
 <section id="stage"><button id="close">Close</button><div id="orb"></div><div id="lens" class="glass" aria-live="polite">Select a launch to put it under the lens.</div></section></main>
 <div id="toast" class="glass" role="alert"></div>
 <script>
@@ -92,26 +95,26 @@ async function follow(){const a=Object.values(db.t).filter(t=>t.at&&HOURS.some((
 try{const x=await get('https://api.dexscreener.com/tokens/v1/solana/'+a.join(','));a.forEach(m=>price(m,x));save()}catch{}}
 function price(mint,pairs){const p=pairs.filter(p=>p.baseToken?.address===mint).sort((a,b)=>(b.liquidity?.usd||0)-(a.liquidity?.usd||0))[0];if(!p)return;
 const n=+p.priceUsd;const t=rec(mint,{name:p.baseToken.symbol||mint.slice(0,6)});if(n){t.first??=n;t.at??=Date.now();const age=Date.now()-t.at;for(const [k,h] of HOURS){t.o??={};if(t.o[k]==null&&age>=h*36e5&&age<h*36e5*1.25)t.o[k]=(n/t.first-1)*100}t.liq??=p.liquidity?.usd;t.last=n;t.h=[...(t.h||[]),n].slice(-60)}return p}
-async function inspect(mint){sel=mint;rec(mint);render();document.body.classList.add('sheet');go('#/coin/'+mint);picture(db.t[mint]);const L=$('#lens');L.replaceChildren(el('p','Looking up token…'));
+async function inspect(mint){sel=mint;rec(mint);render();document.body.classList.add('sheet');if(matchMedia('(max-width:800px)').matches)$('#close').focus();go('#/coin/'+mint);picture(db.t[mint]);const L=$('#lens');L.replaceChildren(el('p','Looking up token…'));
 const [m,r]=await Promise.allSettled([get('https://api.dexscreener.com/tokens/v1/solana/'+mint),get(`https://api.rugcheck.xyz/v1/tokens/${mint}/report`).catch(()=>get(`https://api.rugcheck.xyz/v1/tokens/${mint}/report/summary`))]);
 if(sel!==mint)return;const p=m.status==='fulfilled'?price(mint,m.value):null,t=db.t[mint];save();render();if(t.img)picture(t);
 const d=el('dl'),add=(k,v)=>d.append(el('dt',k),el('dd',v));
 if(p){add('Price',usd(p.priceUsd));add('Liquidity',usd(p.liquidity?.usd));add('24h volume',usd(p.volume?.h24));add('24h buys / sells',`${p.txns?.h24?.buys??'?'} / ${p.txns?.h24?.sells??'?'}`);add('Since first price',fmt(pct(t)))}
 else add('Market',m.status==='rejected'?'Lookup failed. Try again.':'No trading pair listed yet');
 const risks=r.status==='fulfilled'?r.value.risks:null;
-add('Risk check',!risks?'Unavailable. Not a pass.':risks.length?risks.map(x=>x.name).join(', '):'No risks reported. Not a guarantee.');
+const flags=(!risks?'Unavailable. Not a pass.':risks.length?risks.map(x=>x.name).join(', '):'No risks reported. Not a guarantee.');
 const w=el('button',db.w.includes(mint)?'Stop watching':'Watch token','solid');w.id='watch';
 w.onclick=()=>{const on=db.w.includes(mint);db.w=on?db.w.filter(x=>x!==mint):[...db.w,mint];t.base=t.last;save();w.textContent=on?'Watch token':'Stop watching';render()};
 const re=el('button','Refresh');re.onclick=()=>inspect(mint);
 const cp=el('button','Copy address');cp.onclick=()=>navigator.clipboard.writeText(mint).then(()=>cp.textContent='Copied ✓',()=>toast('Copy was blocked by the browser.'));
 const all=detail(p,r.value,t),front=el('div'),side=el('div');front.id='front';side.id='side';front.className=side.className='';
 const sh=el('button','Save share picture');sh.onclick=()=>share(t,judge(p,r.value).checks);const who=t.creator||r.value?.creator,cl=el('button','Creator page');cl.onclick=()=>creatorPage(who);
-front.append(el('h2',t.name),el('small',mint),el('br'),cp,' ',sh,' ',who?cl:'',...all.slice(0,4),el('br'),w,' ',re);const c=el('div');c.id='chart';
-side.append(el('h3','Price chart'),c,...all.slice(4),d,creatorBox(t.creator||r.value?.creator));L.replaceChildren(front,side);chart(c,p?.pairAddress,mint)}
-async function chart(box,pool,mint){const say=m=>box.replaceChildren(el('p',m));if(!pool)return say('No trading pool yet, so there is no chart.');say('Loading chart…');
+front.append(el('h2',t.name),el('small',mint),el('br'),cp,' ',sh,' ',who?cl:'',el('p',p?`Price ${usd(p.priceUsd)} · Liquidity ${usd(p.liquidity?.usd)} · Market cap ${usd(p.marketCap)}`:'No market data yet.'),...all.slice(0,4),el('p','RugCheck flags: '+flags),el('br'),w,' ',re);const c=el('div');c.id='chart';
+side.append(el('h3','Price chart'),c,...all.slice(4),fold('More numbers',d),fold('Creator history (optional)',creatorBox(t.creator||r.value?.creator)));side.tabIndex=0;L.replaceChildren(front,side);chart(c,p?.pairAddress,mint)}
+async function chart(box,pool,mint){const say=m=>{box.style.height='auto';box.replaceChildren(el('p',m))};if(!pool)return say('No trading pool yet, so there is no chart.');say('Loading chart…');
 try{const j=await get(`https://api.geckoterminal.com/api/v2/networks/solana/pools/${pool}/ohlcv/minute?aggregate=5&limit=200&currency=usd&token=${mint}`);
 const rows=j.data.attributes.ohlcv_list.map(([time,open,high,low,close])=>({time,open,high,low,close})).sort((a,b)=>a.time-b.time);
-if(!rows.length)return say('No trades to chart yet.');if(!window.LightweightCharts)return say("The chart tool couldn't load.");box.replaceChildren();
+if(!rows.length)return say('No trades to chart yet.');if(!window.LightweightCharts)return say("The chart tool couldn't load.");box.replaceChildren();box.style.height='';
 const g=LightweightCharts.createChart(box,{autoSize:true,layout:{background:{color:'transparent'},textColor:'#101a3d'},timeScale:{timeVisible:true},localization:{priceFormatter:n=>n.toPrecision(4)}});
 g.addCandlestickSeries({priceFormat:{type:'price',precision:10,minMove:1e-10}}).setData(rows);g.timeScale().fitContent()}catch{say("Couldn't load the chart. Refresh to try again.")}}
 const go=h=>{if(location.hash!==h)history.pushState(null,'',h)};
@@ -129,13 +132,14 @@ g.fillStyle='#101a3d';f(64,700);g.fillText(t.name,520,130,620);f(20);g.fillText(
 checks.slice(0,3).forEach(([ok,text,src],i)=>{const y=260+i*100;f(30,600);g.fillText((ok===false?'⚠ ':ok?'✓ ':'? ')+text+(ok===null?": couldn't check":''),520,y,620);f(20);g.fillText('Source: '+src,520,y+34)});
 f(20);g.fillText('Launch Lens · checked '+new Date().toLocaleString(),520,590,620);return c}
 function share(t,checks){const a=el('a');a.href=card(t,checks).toDataURL();a.download='launch-lens-'+t.mint.slice(0,6)+'.png';a.click()}
+const fold=(title,body)=>{const d=el('details');d.append(el('summary',title),body);return d};
 function judge(p,r){const top=r?.topHolders?r.topHolders.slice(0,10).reduce((a,x)=>a+x.pct,0):null,liq=p?.liquidity?.usd,x=p?.txns?.h1,dev=r?.token?.supply&&r.creatorBalance!=null?r.creatorBalance/r.token.supply*100:null;
 const auth=(k,n)=>r&&k in r?[!r[k],n+(r[k]?' authority is still active':' authority is revoked'),'RugCheck']:[null,n+' authority','RugCheck'];
 const checks=[auth('mintAuthority','Mint'),auth('freezeAuthority','Freeze'),top==null?[null,'Top 10 share','RugCheck']:[top<30,`Top 10 accounts hold ${top.toFixed(1)}%`,'RugCheck'],
 dev==null?[null,'Dev share','RugCheck']:[dev<10,`Dev holds ${dev.toFixed(1)}%`,'RugCheck'],liq==null?[null,'Liquidity','DEX Screener']:[liq>10000,`Liquidity is ${usd(liq)}`,'DEX Screener'],x?[x.buys>x.sells,`${x.buys} buys, ${x.sells} sells in 1 hour`,'DEX Screener']:[null,'Buys and sells','DEX Screener']];
 const rank=c=>c[0]===false?0:c[0]===null?1:2;checks.sort((a,b)=>rank(a)-rank(b));return{checks,top}}
 function detail(p,r,t){const out=[],h=x=>out.push(el('h3',x));
-if(p){const g=el('div',null,'tiles');for(const [k,l] of [['m5','5 min'],['h1','1 hour'],['h6','6 hours'],['h24','24 hours']]){const c=el('div',p.priceChange?.[k]==null?'–':fmt(p.priceChange[k]));c.append(el('small',l));g.append(c)}out.push(g)}
+if(p?.priceChange){const g=el('div',null,'tiles');for(const [k,l] of [['m5','5 min'],['h1','1 hour'],['h6','6 hours'],['h24','24 hours']]){const c=el('div',p.priceChange?.[k]==null?'–':fmt(p.priceChange[k]));c.append(el('small',l));g.append(c)}out.push(g)}
 if(t.h?.length>1){h('Price seen by this app');const lo=Math.min(...t.h),hi=Math.max(...t.h),v=document.createElementNS('http://www.w3.org/2000/svg','svg'),l=document.createElementNS(v.namespaceURI,'polyline');v.setAttribute('viewBox','0 0 100 40');v.setAttribute('preserveAspectRatio','none');v.setAttribute('role','img');v.setAttribute('aria-label','Price history');
 l.setAttribute('points',t.h.map((n,i)=>`${i/(t.h.length-1)*100},${38-(n-lo)/(hi-lo||1)*36}`).join(' '));l.setAttribute('fill','none');l.setAttribute('stroke','#2448e8');l.setAttribute('vector-effect','non-scaling-stroke');l.setAttribute('stroke-width','2');v.append(l);out.push(v)}
 const {checks,top}=judge(p,r);
@@ -200,7 +204,7 @@ const T=gl.getUniformLocation(pr,'t'),M=gl.getUniformLocation(pr,'m'),still=matc
 $('#stage').addEventListener('pointermove',e=>{const b=e.currentTarget.getBoundingClientRect();mx=(e.clientX-b.left)/b.width-.5;my=.5-(e.clientY-b.top)/b.height});
 const draw=ms=>{gl.uniform1f(T,still.matches?1:ms/1800);gl.uniform2f(M,mx,my);gl.drawArrays(gl.TRIANGLES,0,3);requestAnimationFrame(draw)};const H=gl.getUniformLocation(pr,'has');gl.bindTexture(gl.TEXTURE_2D,gl.createTexture());for(const k of [gl.TEXTURE_WRAP_S,gl.TEXTURE_WRAP_T])gl.texParameteri(gl.TEXTURE_2D,k,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);
 lensImage=x=>{gl.uniform1f(H,0);if(!x)return false;try{gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,x);gl.uniform1f(H,1);return true}catch{return false}};$('#orb').append(c);$('#orb').style.background='none';draw(0)})();
-const closeSheet=()=>document.body.classList.remove('sheet');$('#close').onclick=()=>{closeSheet();history.pushState(null,'',location.pathname)};addEventListener('keydown',e=>e.key==='Escape'&&closeSheet());
+const phone=matchMedia('(max-width:800px)');const closeSheet=()=>{const open=document.body.classList.contains('sheet');document.body.classList.remove('sheet');if(open&&phone.matches)($('#list [aria-pressed=true]')||$('#mint')).focus()};$('#close').onclick=()=>{closeSheet();history.pushState(null,'',location.pathname)};addEventListener('keydown',e=>e.key==='Escape'&&closeSheet());
 render();connect();function route(){const m=location.hash.match(/^#(?:\/(coin|creator)\/)?([1-9A-HJ-NP-Za-km-z]{32,44})$/);if(!m){closeSheet();if(location.hash)toast('That address is not valid.');return}m[1]==='creator'?creatorPage(m[2]):inspect(m[2])}
 addEventListener('popstate',route);if(location.hash)route();setInterval(poll,30000);setInterval(follow,60000);
 </script></body></html>
