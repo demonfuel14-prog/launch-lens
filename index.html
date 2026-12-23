@@ -47,7 +47,7 @@ summary{cursor:pointer;padding:10px 0;font-weight:600}:focus-visible{outline:3px
 <div id="toast" class="glass" role="alert"></div>
 <script>
 const $=s=>document.querySelector(s),KEY='launchlens';
-let db={t:{},w:[]};try{db=JSON.parse(localStorage.getItem(KEY))||db}catch{}
+let db={t:{},w:[]};try{const x=JSON.parse(localStorage.getItem(KEY));if(x&&typeof x.t==='object'&&x.t&&Array.isArray(x.w))db=x}catch{}
 let view='live',sel=null,paused=false,feed=[],ws;
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(db))}catch{toast('Could not save. Browser storage is full or blocked.')}};
 const el=(tag,text,cls)=>{const e=document.createElement(tag);if(text!=null)e.textContent=text;if(cls)e.className=cls;return e};
@@ -87,13 +87,14 @@ if(view==='out'){const a=Object.values(db.t).filter(t=>pct(t)!=null).sort((x,y)=
 if(view==='wal'){const c={};Object.values(db.t).forEach(t=>{if(t.creator)(c[t.creator]??=[]).push(t)});
  items=Object.entries(c).sort((a,b)=>b[1].length-a[1].length).slice(0,50).map(([w,a])=>row({mint:a.at(-1).mint,name:w},`${a.length} launches seen, ${a.filter(t=>t.migrated).length} migrations seen`)).map((b,i)=>{const w=Object.entries(c).sort((x,y)=>y[1].length-x[1].length)[i][0];b.onclick=()=>creatorPage(w);return b})}
 if(view==='smart')items=wallets();
+if(view==='live'&&!items.length&&feed.length){const b=el('button','Clear filters');b.onclick=()=>{$('#q').value='';for(const i of ['fage','fcap','fdev','fsoc'])$('#'+i).value='0';render()};return L.replaceChildren(el('p','No launches match your filters.'),b)}
 L.replaceChildren(...(items.length?items:[el('p',{live:'Waiting for new launches.',watch:'Nothing watched yet. Inspect a token, then choose Watch.',out:'No outcomes yet. Inspected and watched tokens appear once priced.',wal:'No creator wallets recorded yet.'}[view])]))}
 async function get(u){const r=await fetch(u,{signal:AbortSignal.timeout(10000)});if(!r.ok)throw Error(r.status);return r.json()}
 const HOURS=[['1h',1],['6h',6],['24h',24]];
 const timed=t=>HOURS.map(([k,h])=>k+' '+(t.o?.[k]!=null?fmt(t.o[k]):Date.now()-t.at<h*36e5?'not yet':'missed')).join(' · ');
 async function follow(){const a=Object.values(db.t).filter(t=>t.at&&HOURS.some(([k,h])=>t.o?.[k]==null&&Date.now()-t.at>=h*36e5&&Date.now()-t.at<h*36e5*1.25)).slice(0,30).map(t=>t.mint);if(!a.length)return;
 try{const x=await get('https://api.dexscreener.com/tokens/v1/solana/'+a.join(','));a.forEach(m=>price(m,x));save()}catch{}}
-function price(mint,pairs){const p=pairs.filter(p=>p.baseToken?.address===mint).sort((a,b)=>(b.liquidity?.usd||0)-(a.liquidity?.usd||0))[0];if(!p)return;
+function price(mint,pairs){if(!Array.isArray(pairs))return;const p=pairs.filter(p=>p.baseToken?.address===mint).sort((a,b)=>(b.liquidity?.usd||0)-(a.liquidity?.usd||0))[0];if(!p)return;
 const n=+p.priceUsd;const t=rec(mint,{name:p.baseToken.symbol||mint.slice(0,6)});if(n){t.first??=n;t.at??=Date.now();const age=Date.now()-t.at;for(const [k,h] of HOURS){t.o??={};if(t.o[k]==null&&age>=h*36e5&&age<h*36e5*1.25)t.o[k]=(n/t.first-1)*100}t.liq??=p.liquidity?.usd;t.last=n;t.h=[...(t.h||[]),n].slice(-60)}return p}
 async function inspect(mint){sel=mint;rec(mint);render();document.body.classList.add('sheet');if(matchMedia('(max-width:800px)').matches)$('#close').focus();go('#/coin/'+mint);picture(db.t[mint]);const L=$('#lens');L.replaceChildren(el('p','Looking up token…'));
 const [m,r]=await Promise.allSettled([get('https://api.dexscreener.com/tokens/v1/solana/'+mint),get(`https://api.rugcheck.xyz/v1/tokens/${mint}/report`).catch(()=>get(`https://api.rugcheck.xyz/v1/tokens/${mint}/report/summary`))]);
@@ -109,7 +110,8 @@ const re=el('button','Refresh');re.onclick=()=>inspect(mint);
 const cp=el('button','Copy address');cp.onclick=()=>navigator.clipboard.writeText(mint).then(()=>cp.textContent='Copied ✓',()=>toast('Copy was blocked by the browser.'));
 const all=detail(p,r.value,t),front=el('div'),side=el('div');front.id='front';side.id='side';front.className=side.className='';
 const sh=el('button','Save share picture');sh.onclick=()=>share(t,judge(p,r.value).checks);const who=t.creator||r.value?.creator,cl=el('button','Creator page');cl.onclick=()=>creatorPage(who);
-front.append(el('h2',t.name),el('small',mint),el('br'),cp,' ',sh,' ',who?cl:'',el('p',p?`Price ${usd(p.priceUsd)} · Liquidity ${usd(p.liquidity?.usd)} · Market cap ${usd(p.marketCap)}`:'No market data yet.'),...all.slice(0,4),el('p','RugCheck flags: '+flags),el('br'),w,' ',re);const c=el('div');c.id='chart';
+front.append(el('h2',t.name),el('small',mint),el('br'),cp,' ',sh,' ',who?cl:'',el('p',p?`Price ${usd(p.priceUsd)} · Liquidity ${usd(p.liquidity?.usd)} · Market cap ${usd(p.marketCap)}`:m.status==='rejected'||!Array.isArray(m.value)?(String(m.reason?.message)==='429'?'Too many requests to DEX Screener. Wait a minute, then tap Refresh.':"Couldn't reach DEX Screener. Tap Refresh to try again."):'No trading pool yet. This is normal for a brand new coin.'),
+el('p',!p&&r.status==='rejected'?"Nothing found to check. Make sure this is a coin address, not a wallet, or try again shortly.":''),...all.slice(0,4),el('p','RugCheck flags: '+flags),el('br'),w,' ',re);const c=el('div');c.id='chart';
 side.append(el('h3','Price chart'),c,...all.slice(4),fold('More numbers',d),fold('Creator history (optional)',creatorBox(t.creator||r.value?.creator)));side.tabIndex=0;L.replaceChildren(front,side);chart(c,p?.pairAddress,mint)}
 async function chart(box,pool,mint){const say=m=>{box.style.height='auto';box.replaceChildren(el('p',m))};if(!pool)return say('No trading pool yet, so there is no chart.');say('Loading chart…');
 try{const j=await get(`https://api.geckoterminal.com/api/v2/networks/solana/pools/${pool}/ohlcv/minute?aggregate=5&limit=200&currency=usd&token=${mint}`);
@@ -181,8 +183,8 @@ let due;const later=()=>{due||=setTimeout(()=>{due=0;if($('#list').matches(':hov
 async function poll(){if(!db.w.length)return;for(let i=0;i<db.w.length;i+=30){try{const a=db.w.slice(i,i+30),x=await get('https://api.dexscreener.com/tokens/v1/solana/'+a.join(','));
 a.forEach(m=>{price(m,x);const t=db.t[m];t.base??=t.last;if(t.base&&Math.abs(t.last/t.base-1)>=+$('#thr').value){toast(`${t.name} moved ${fmt((t.last/t.base-1)*100)} since your last alert level`);t.base=t.last}})}catch{toast('Watchlist update failed. Retrying in 30 seconds.')}}save();if(view!=='live'&&view!=='smart')render()}
 function connect(){ws=new WebSocket('wss://pumpportal.fun/api/data');
-ws.onopen=()=>{$('#status').textContent=paused?'Feed paused':'Live feed connected';['subscribeNewToken','subscribeMigration'].forEach(method=>ws.send(JSON.stringify({method})))};
-ws.onclose=()=>{$('#status').textContent='Feed disconnected. Retrying in 5 seconds.';setTimeout(connect,5000)};
+ws.onopen=()=>{connect.wait=0;$('#status').textContent=paused?'Feed paused':'Live feed connected';['subscribeNewToken','subscribeMigration'].forEach(method=>ws.send(JSON.stringify({method})))};
+ws.onclose=()=>{connect.wait=Math.min((connect.wait||2500)*2,60000);$('#status').textContent=`Feed disconnected. Retrying in ${connect.wait/1000} seconds.`;setTimeout(connect,connect.wait)};
 ws.onmessage=e=>{let d;try{d=JSON.parse(e.data)}catch{return}if(!d.mint)return;
 if(d.txType==='create'){if(paused)return;rec(d.mint,{name:d.symbol||d.name||db.t[d.mint]?.name||'Unnamed token',creator:d.traderPublicKey,cap:d.marketCapSol,buy:d.solAmount});feed=[d.mint,...feed.filter(m=>m!==d.mint)].slice(0,60);meta(d.mint,d.uri)}
 else{const t=rec(d.mint,{migrated:true});if(db.w.includes(d.mint))toast(t.name+' migrated to a pool')}
@@ -205,6 +207,7 @@ $('#stage').addEventListener('pointermove',e=>{const b=e.currentTarget.getBoundi
 const draw=ms=>{gl.uniform1f(T,still.matches?1:ms/1800);gl.uniform2f(M,mx,my);gl.drawArrays(gl.TRIANGLES,0,3);requestAnimationFrame(draw)};const H=gl.getUniformLocation(pr,'has');gl.bindTexture(gl.TEXTURE_2D,gl.createTexture());for(const k of [gl.TEXTURE_WRAP_S,gl.TEXTURE_WRAP_T])gl.texParameteri(gl.TEXTURE_2D,k,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);
 lensImage=x=>{gl.uniform1f(H,0);if(!x)return false;try{gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,x);gl.uniform1f(H,1);return true}catch{return false}};$('#orb').append(c);$('#orb').style.background='none';draw(0)})();
 const phone=matchMedia('(max-width:800px)');const closeSheet=()=>{const open=document.body.classList.contains('sheet');document.body.classList.remove('sheet');if(open&&phone.matches)($('#list [aria-pressed=true]')||$('#mint')).focus()};$('#close').onclick=()=>{closeSheet();history.pushState(null,'',location.pathname)};addEventListener('keydown',e=>e.key==='Escape'&&closeSheet());
+addEventListener('offline',()=>$('#status').textContent="You're offline. Saved coins are still here.");addEventListener('online',()=>$('#status').textContent='Back online. Reconnecting…');
 render();connect();function route(){const m=location.hash.match(/^#(?:\/(coin|creator)\/)?([1-9A-HJ-NP-Za-km-z]{32,44})$/);if(!m){closeSheet();if(location.hash)toast('That address is not valid.');return}m[1]==='creator'?creatorPage(m[2]):inspect(m[2])}
 addEventListener('popstate',route);if(location.hash)route();setInterval(poll,30000);setInterval(follow,60000);
 </script></body></html>
