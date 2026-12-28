@@ -1,218 +1,337 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%22-4%200%2048%2040%22%3E%3Ccircle%20cx%3D%2220%22%20cy%3D%2220%22%20r%3D%2213%22%20fill%3D%22%23fff%22%20stroke%3D%22%23101a3d%22%20stroke-width%3D%223%22/%3E%3Cpath%20d%3D%22M-2%2026H7M33%2026H42%22%20stroke%3D%22%23101a3d%22%20stroke-width%3D%223%22%20stroke-linecap%3D%22round%22/%3E%3Cpath%20d%3D%22M11%2015H29%22%20stroke%3D%22%23f2702f%22%20stroke-width%3D%224%22%20stroke-linecap%3D%22round%22/%3E%3C/svg%3E"><meta name="description" content="Check who made a Solana coin, who holds it and what looks off."><meta property="og:title" content="Launch Lens"><meta property="og:description" content="Check who made a Solana coin, who holds it and what looks off."><meta property="og:url" content="https://demonfuel14-prog.github.io/launch-lens/"><title>Launch Lens</title>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700&display=swap"><style>
-:root{--ink:#101a3d;--blue:#2448e8}*{box-sizing:border-box}
-body{margin:0;font-family:Sora,"Avenir Next",system-ui,sans-serif;color:var(--ink);background:#e8edf8;min-height:100vh;padding:20px}
-.glass{background:rgba(255,255,255,.42);backdrop-filter:blur(18px) saturate(1.8);border:1px solid #fff;box-shadow:inset 0 1px 12px #fff,0 20px 40px #1b2a5e22;border-radius:24px}
-header,main{max-width:1180px;margin:auto;position:relative}header{display:flex;gap:8px;flex-wrap:wrap;align-items:center;padding:10px 18px;margin-bottom:20px}header b{margin-right:auto}
-button,input{font:inherit;color:inherit;border:1px solid #fff;border-radius:99px;padding:10px 16px;background:#fff8}button{cursor:pointer}button[aria-pressed=true],.solid{background:var(--ink);color:#fff}:focus-visible{outline:3px solid var(--blue)}
-main{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:28px;align-items:start}h1{font-size:44px;line-height:1.05;margin:8px 0 18px}
-form{display:flex;gap:8px;margin-bottom:12px}input{flex:1;min-width:0}
-#list{display:grid;gap:10px;max-height:62vh;overflow:auto;padding:4px}.row{text-align:left;border-radius:20px;padding:14px 18px;overflow-wrap:anywhere}.row small{display:block;margin-top:4px}
-#stage{position:sticky;top:20px;padding:30px;min-height:600px;isolation:isolate}
-#orb{position:absolute;inset:30px;border-radius:50%;z-index:-1;background:conic-gradient(from 40deg,#2448e8,#7fd4ff,#ffb257,#ff6a3d,#2448e8);transform:perspective(900px) rotateX(var(--x,0deg)) rotateY(var(--y,0deg));transition:transform .2s;box-shadow:inset -30px -40px 80px #101a3d66,inset 30px 30px 60px #fff9}
-#lens{padding:28px;overflow-wrap:anywhere}dl{display:grid;grid-template-columns:auto 1fr;gap:8px 16px}dd{margin:0;text-align:right;font-weight:600}
-#toast{position:fixed;right:20px;bottom:20px;padding:14px 20px;max-width:340px}#toast:empty{display:none}
-@media(max-width:800px){main{grid-template-columns:minmax(0,1fr)}h1{font-size:34px}#stage{position:static;padding:14px;min-height:0}}
-@media(prefers-reduced-motion:reduce){#orb{transition:none;transform:none}}
-body{background:radial-gradient(60vw 50vw at 0 0,#cfdcff,transparent),radial-gradient(50vw 40vw at 100% 100%,#ffdcc4,transparent),#e8edf8;background-attachment:fixed}
-#stats{grid-column:1/-1;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}#stats div{padding:14px 18px}#stats b{display:block;font-size:28px}
-.tools{display:flex;gap:8px;margin-bottom:10px}select{font:inherit;border-radius:99px;border:1px solid #fff;background:#fff8;padding:10px}
-.row{transition:transform .15s}.row:hover{transform:translateX(5px)}.row[aria-pressed=true] small{color:#dbe4ff}
-#orb canvas{width:100%;height:100%;border-radius:50%;display:block}
-#orb{inset:auto;top:0;left:50%;width:340px;height:340px;margin-left:-170px}#lens{position:relative;margin-top:230px;background:rgba(255,255,255,.52)}h2{font-size:36px;margin:0}h3{font-size:16px;margin:22px 0 8px}
-.tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:14px 0}.tiles div{background:#fff9;border-radius:14px;padding:8px;text-align:center;font-weight:600}.tiles small{display:block;font-weight:400}
-.bar{height:8px;border-radius:9px;background:#101a3d1a;margin:3px 0 9px}.bar i{display:block;height:100%;border-radius:9px;background:var(--blue)}
-.sig{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:1px solid #101a3d22}.sig b{white-space:nowrap}svg{width:100%;height:80px}a{color:var(--blue)}
-body{font-variant-numeric:tabular-nums}#stats{order:9}.row img{width:36px;height:36px;border-radius:50%;float:left;margin-right:12px;object-fit:cover}
-#pic{position:absolute;left:50%;top:40px;width:150px;height:150px;margin-left:-75px;border-radius:50%;object-fit:cover}#close{display:none}
-@media(max-width:800px){main{display:flex;flex-direction:column;align-items:stretch;gap:12px}main>section:first-of-type{display:contents}h1{order:1;margin:0}#find{order:2;margin:0}#stage{order:3;position:relative}.tools{order:4}#status{order:5}#list{order:6}
-#orb{width:200px;height:200px;margin-left:-100px}#lens{margin-top:140px}#pic{top:35px;width:90px;height:90px;margin-left:-45px}
-body{padding:12px 12px 90px}header{position:fixed;left:8px;right:8px;bottom:8px;z-index:4;flex-wrap:nowrap;overflow-x:auto;margin:0;background:#fffd}header b{display:none}header button{white-space:nowrap}#toast{bottom:90px}body.sheet{overflow:hidden}body.sheet #stage{position:fixed;inset:0;z-index:5;overflow:auto;background:#e8edf8;padding:14px}body.sheet #close{display:block;position:sticky;top:0;margin-left:auto;z-index:6;background:#fff}}
-button,input,select{border-radius:10px}header,.glass{border-radius:16px}.filters{display:flex;gap:8px;margin-bottom:10px;flex-wrap:wrap}.filters select{flex:1}
-#chart{height:260px}#front,#side{min-width:0}
-@keyframes drop{from{transform:translateY(-90px) scale(.5);opacity:0}}#pic{animation:drop .45s ease-out}
-@media(min-width:1200px){header,main{max-width:2000px}main{grid-template-columns:minmax(300px,1fr) minmax(0,2.4fr)}#stage{position:relative;top:0;padding:0}#orb{left:25%}#lens{margin:0;padding:0;background:none;border:0;box-shadow:none;backdrop-filter:none;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;align-items:start}#lens>p{margin-top:360px;grid-column:1}#front,#side{padding:22px;background:#fff9;border:1px solid #fff;border-radius:16px}#front{margin-top:285px}}
-@media(max-width:800px){.filters{order:4}}@media(prefers-reduced-motion:reduce){#pic{animation:none}}
-summary{cursor:pointer;padding:10px 0;font-weight:600}:focus-visible{outline:3px solid var(--blue)}
-@media(min-width:1200px){#side{max-height:calc(100vh - 140px);overflow:auto}}@media(min-width:2200px){body{zoom:1.2}}
-@media(max-width:800px){body{padding-bottom:130px}#stats{grid-template-columns:repeat(2,minmax(0,1fr))}header{flex-wrap:wrap;overflow:visible;gap:4px;padding:8px}header button{flex:1 0 22%;padding:8px 4px;font-size:13px}#toast{bottom:135px}#more{order:4}.filters select{flex:1 0 45%}}
-#orb #pic{left:28%;top:22%;width:44%;height:44%;margin:0}#orb{overflow:hidden}#side>h3:first-child{margin-top:0}#side p a{display:inline-block;margin-right:16px}#credit{order:10;grid-column:1/-1;text-align:center;opacity:.7}#tf{display:flex;gap:6px;margin-bottom:8px}#tf button{padding:6px 12px}.brand{display:flex;align-items:center;gap:10px;font-weight:700;font-size:20px;letter-spacing:-.03em}.brand .mark{width:41px;height:34px;flex:none}.mbrand{display:none}@media(max-width:800px){.mbrand{display:flex}header .brand{display:none}}</style><script defer src="https://cdn.jsdelivr.net/npm/lightweight-charts@4.2.0/dist/lightweight-charts.standalone.production.js"></script></head><body>
-<header class="glass"><b class="brand"><svg class="mark" viewBox="-4 0 48 40" aria-hidden="true"><circle cx="20" cy="20" r="13" fill="#fff" stroke="#101a3d" stroke-width="3"/><path d="M-2 26H7M33 26H42" stroke="#101a3d" stroke-width="3" stroke-linecap="round"/><path d="M11 15H29" stroke="#f2702f" stroke-width="4" stroke-linecap="round"/></svg>Launch Lens</b>
-<button data-v="live" aria-pressed="true">Live</button><button data-v="watch" aria-pressed="false">Watchlist</button><button data-v="out" aria-pressed="false">Outcomes</button><button data-v="wal" aria-pressed="false">Creators</button>
-<button data-v="smart" aria-pressed="false">Wallets</button><button id="pause">Pause feed</button><button id="exp">Export data</button></header>
-<main><div id="stats"></div><small id="credit">Chart data from <a href="https://www.geckoterminal.com" target="_blank" rel="noopener">GeckoTerminal</a></small><section><div class="brand mbrand"><svg class="mark" viewBox="-4 0 48 40" aria-hidden="true"><circle cx="20" cy="20" r="13" fill="#fff" stroke="#101a3d" stroke-width="3"/><path d="M-2 26H7M33 26H42" stroke="#101a3d" stroke-width="3" stroke-linecap="round"/><path d="M11 15H29" stroke="#f2702f" stroke-width="4" stroke-linecap="round"/></svg>Launch Lens</div><h1>Look closer at every launch</h1>
-<form id="find"><input id="mint" aria-label="Token mint address" placeholder="Paste a token mint"><button class="solid">Inspect</button></form>
-<div class="tools"><input id="q" aria-label="Filter the feed" placeholder="Filter by name"><select id="sort" aria-label="Sort feed"><option value="new">Newest</option><option value="cap">Largest market cap</option></select></div><details id="more"><summary>Filters and alerts</summary><div class="filters"><select id="fage" aria-label="Age"><option value="0">Any age</option><option value="5">Under 5 min</option><option value="30">Under 30 min</option></select><select id="fcap" aria-label="Market cap"><option value="0">Any cap</option><option value="40">40+ SOL</option><option value="100">100+ SOL</option></select><select id="fdev" aria-label="Dev's past launches"><option value="0">Any dev</option><option value="1">First launch seen</option><option value="2">Repeat devs</option></select><select id="fsoc" aria-label="Socials"><option value="0">Socials or not</option><option value="1">Has socials</option></select><select id="thr" aria-label="Price alert size"><option value="0.2">Alert at 20%</option><option value="0.1">Alert at 10%</option><option value="0.5">Alert at 50%</option></select></div></details><p id="status" role="status">Connecting…</p><div id="list"></div></section>
-<section id="stage"><button id="close">Close</button><div id="orb"></div><div id="lens" class="glass" aria-live="polite"><p>Select a launch to put it under the lens.</p></div></section></main>
-<div id="toast" class="glass" role="alert"></div>
-<script>
-const $=s=>document.querySelector(s),KEY='launchlens';
-let db={t:{},w:[]};try{const x=JSON.parse(localStorage.getItem(KEY));if(x&&typeof x.t==='object'&&x.t&&Array.isArray(x.w))db=x}catch{}
-let view='live',sel=null,paused=false,feed=[],ws;
-const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(db))}catch{toast('Could not save. Browser storage is full or blocked.')}};
-const el=(tag,text,cls)=>{const e=document.createElement(tag);if(text!=null)e.textContent=text;if(cls)e.className=cls;return e};
-const usd=n=>n==null?'Not available':'$'+Number(n).toLocaleString('en-US',{maximumSignificantDigits:4});
-const pct=t=>t.first&&t.last?(t.last/t.first-1)*100:null;
-const fmt=p=>p==null?'no price yet':(p>=0?'+':'')+p.toFixed(1)+'%';
-function toast(m){$('#toast').textContent=m;clearTimeout(toast.h);toast.h=setTimeout(()=>$('#toast').textContent='',6000)}
-const rec=(mint,x={})=>db.t[mint]=Object.assign(db.t[mint]||{mint,seen:Date.now(),name:mint.slice(0,6)},x);
-function row(t,sub){const b=el('button',null,'row glass');if(t.img){const i=el('img');i.src=t.img;i.alt='';i.loading='lazy';i.referrerPolicy='no-referrer';i.onerror=()=>i.remove();b.append(i)}b.append(el('b',t.name),el('small',sub));b.setAttribute('aria-pressed',sel===t.mint);b.onclick=()=>inspect(t.mint);return b}
-function stats(){const a=Object.values(db.t);$('#stats').replaceChildren(...[['Launches seen in this browser',a.filter(t=>t.creator).length],['Migrations seen',a.filter(t=>t.migrated).length],['Watching',db.w.length],['Tokens priced',a.filter(t=>t.first).length]].map(([k,v])=>{const d=el('div',null,'glass');const n=el('b',v),from=stats.old?.[k]??v;(stats.old??={})[k]=v;if(from!==v&&!matchMedia('(prefers-reduced-motion: reduce)').matches){const t0=performance.now(),step=now=>{const q=Math.min(1,(now-t0)/400);n.textContent=Math.round(from+(v-from)*q);if(q<1)requestAnimationFrame(step)};n.textContent=from;requestAnimationFrame(step)}d.append(n,el('span',k));return d}))}
-const wait=()=>new Promise(f=>setTimeout(f,150));
-async function score(w){const sigs=await rpc('getSignaturesForAddress',[w,{limit:40}]),pos={};let read=0;
-for(const x of sigs.reverse()){await wait();const tx=await rpc('getTransaction',[x.signature,{encoding:'jsonParsed',maxSupportedTransactionVersion:0}]);if(!tx||tx.meta.err)continue;read++;
-const i=tx.transaction.message.accountKeys.findIndex(k=>k.pubkey===w);if(i<0)continue;const sol=(tx.meta.postBalances[i]-tx.meta.preBalances[i])/1e9,d={};
-for(const [list,sign] of [[tx.meta.preTokenBalances,-1],[tx.meta.postTokenBalances,1]])for(const b of list||[])if(b.owner===w&&!b.mint.startsWith('So1111'))d[b.mint]=(d[b.mint]||0)+sign*(b.uiTokenAmount.uiAmount||0);
-const m=Object.keys(d).filter(k=>d[k]);if(m.length!==1||!(sol*d[m[0]]<0))continue;const q=d[m[0]],p=pos[m[0]]??={in:0,out:0,b:0,s:0};if(q>0){p.in-=sol;p.b+=q}else{p.out+=sol;p.s-=q}}
-const c=Object.values(pos).filter(p=>p.b&&Math.abs(p.s/p.b-1)<.05);
-return{closed:c.length,wins:c.filter(p=>p.out>p.in).length,pnl:c.reduce((a,p)=>a+p.out-p.in,0),read,at:Date.now()}}
-async function track(w,b){if(!hkey())return toast('Add a Helius key first.');b.disabled=true;b.textContent='Reading…';
-try{const r=await score(w);(db.wl??={})[w]=r;save()}catch(e){toast(e.name==='Error'?e.message:'Could not reach Helius. Try again.')}b.disabled=false;if(view==='smart')render()}
-function wallets(){const out=[],f=el('form'),i=el('input'),go=el('button','Track wallet','solid');i.id='waddr';i.placeholder='Wallet address';i.setAttribute('aria-label','Wallet address');
-f.onsubmit=e=>{e.preventDefault();const w=i.value.trim();/^[1-9A-HJ-NP-Za-km-z]{32,44}$/.test(w)?track(w,go):toast('That is not a valid wallet address.')};f.append(i,go);
-if(!hkey()){const k=el('input');k.type='password';k.id='wkey';k.placeholder='Your free Helius key';k.setAttribute('aria-label','Your free Helius key');const b=el('button','Use key');b.onclick=()=>{if(!k.value.trim())return toast('Paste your key first.');try{localStorage.setItem(HK,k.value.trim())}catch{return toast('This browser blocked saving the key.')}render()};out.push(k,b)}
-out.push(f,el('small','Ranked by realized SOL on positions opened and closed within the last 40 transactions. A small sample, not proof of skill.'));
-for(const [w,r] of Object.entries(db.wl||{}).sort((a,b)=>b[1].pnl-a[1].pnl)){const c=el('div',null,'row glass'),u=el('button','Update'),x=el('button','Remove');u.onclick=()=>track(w,u);x.onclick=()=>{delete db.wl[w];save();render()};
-c.append(el('b',w.slice(0,6)+'…'+w.slice(-4)),el('small',r.closed?`${r.pnl>=0?'+':''}${r.pnl.toFixed(3)} SOL · won ${r.wins} of ${r.closed} closed · ${r.read} transactions read`:`No closed positions in ${r.read} transactions`),u,' ',x);out.push(c)}
-return out}
-function render(){stats();const L=$('#list');let items=[];
-if(view==='live'){const q=$('#q').value.toLowerCase();let f=feed.map(m=>db.t[m]).filter(t=>{const n=Object.values(db.t).filter(x=>t.creator&&x.creator===t.creator).length,a=+$('#fage').value,c=+$('#fcap').value,d=+$('#fdev').value;
-return t.name.toLowerCase().includes(q)&&(!a||Date.now()-t.seen<a*6e4)&&(!c||t.cap>=c)&&(!d||(d===1?n===1:n>1))&&(!+$('#fsoc').value||t.social)});
-if($('#sort').value==='cap')f.sort((a,b)=>(b.cap||0)-(a.cap||0));
-items=f.map(t=>{const n=t.creator?Object.values(db.t).filter(x=>x.creator===t.creator).length:0;return row(t,[Math.floor((Date.now()-t.seen)/60000)+' min old',t.cap&&t.cap.toFixed(1)+' SOL cap',t.buy!=null&&'creator bought '+t.buy.toFixed(2)+' SOL',n>1&&n+' launches by this creator',t.migrated&&'migrated'].filter(Boolean).join(' · '))})}
-if(view==='watch')items=db.w.map(m=>row(db.t[m],'Since first price: '+fmt(pct(db.t[m]))));
-if(view==='out'){const a=Object.values(db.t).filter(t=>pct(t)!=null).sort((x,y)=>pct(y)-pct(x));
- if(a.length)items.push(el('p',`${a.length} priced tokens, ${a.filter(t=>pct(t)>0).length} up since first recorded`));
- items.push(...a.map(t=>row(t,`${timed(t)} · latest ${fmt(pct(t))} · starting liquidity ${usd(t.liq)}`)))}
-if(view==='wal'){const c={};Object.values(db.t).forEach(t=>{if(t.creator)(c[t.creator]??=[]).push(t)});
- items=Object.entries(c).sort((a,b)=>b[1].length-a[1].length).slice(0,50).map(([w,a])=>row({mint:a.at(-1).mint,name:w},`${a.length} launches seen, ${a.filter(t=>t.migrated).length} migrations seen`)).map((b,i)=>{const w=Object.entries(c).sort((x,y)=>y[1].length-x[1].length)[i][0];b.onclick=()=>creatorPage(w);return b})}
-if(view==='smart')items=wallets();
-if(view==='live'&&!items.length&&feed.length){const b=el('button','Clear filters');b.onclick=()=>{$('#q').value='';for(const i of ['fage','fcap','fdev','fsoc'])$('#'+i).value='0';render()};return L.replaceChildren(el('p','No launches match your filters.'),b)}
-L.replaceChildren(...(items.length?items:[el('p',{live:'Waiting for new launches.',watch:'Nothing watched yet. Inspect a token, then choose Watch.',out:'No outcomes yet. Inspected and watched tokens appear once priced.',wal:'No creator wallets recorded yet.'}[view])]))}
-async function get(u){const r=await fetch(u,{signal:AbortSignal.timeout(10000)});if(!r.ok)throw Error(r.status);return r.json()}
-const HOURS=[['1h',1],['6h',6],['24h',24]];
-const timed=t=>HOURS.map(([k,h])=>k+' '+(t.o?.[k]!=null?fmt(t.o[k]):Date.now()-t.at<h*36e5?'not yet':'missed')).join(' · ');
-async function follow(){const a=Object.values(db.t).filter(t=>t.at&&HOURS.some(([k,h])=>t.o?.[k]==null&&Date.now()-t.at>=h*36e5&&Date.now()-t.at<h*36e5*1.25)).slice(0,30).map(t=>t.mint);if(!a.length)return;
-try{const x=await get('https://api.dexscreener.com/tokens/v1/solana/'+a.join(','));a.forEach(m=>price(m,x));save()}catch{}}
-function price(mint,pairs){if(!Array.isArray(pairs))return;const p=pairs.filter(p=>p.baseToken?.address===mint).sort((a,b)=>(b.liquidity?.usd||0)-(a.liquidity?.usd||0))[0];if(!p)return;
-const n=+p.priceUsd;const t=rec(mint,{name:p.baseToken.symbol||mint.slice(0,6)});if(n){t.first??=n;t.at??=Date.now();const age=Date.now()-t.at;for(const [k,h] of HOURS){t.o??={};if(t.o[k]==null&&age>=h*36e5&&age<h*36e5*1.25)t.o[k]=(n/t.first-1)*100}t.liq??=p.liquidity?.usd;t.last=n;t.h=[...(t.h||[]),n].slice(-60)}return p}
-async function inspect(mint){sel=mint;rec(mint);render();document.body.classList.add('sheet');if(matchMedia('(max-width:800px)').matches)$('#close').focus();go('#/coin/'+mint);picture(db.t[mint]);const L=$('#lens');L.replaceChildren(el('p','Looking up token…'));
-const [m,r]=await Promise.allSettled([get('https://api.dexscreener.com/tokens/v1/solana/'+mint),get(`https://api.rugcheck.xyz/v1/tokens/${mint}/report`).catch(()=>get(`https://api.rugcheck.xyz/v1/tokens/${mint}/report/summary`))]);
-if(sel!==mint)return;const p=m.status==='fulfilled'?price(mint,m.value):null,t=db.t[mint];save();render();if(t.img)picture(t);
-const d=el('dl'),add=(k,v)=>d.append(el('dt',k),el('dd',v));
-if(p){add('Price',usd(p.priceUsd));add('Liquidity',usd(p.liquidity?.usd));add('24h volume',usd(p.volume?.h24));add('24h buys / sells',`${p.txns?.h24?.buys??'?'} / ${p.txns?.h24?.sells??'?'}`);add('Since first price',fmt(pct(t)))}
-else add('Market',m.status==='rejected'?'Lookup failed. Try again.':'No trading pair listed yet');
-const risks=r.status==='fulfilled'?r.value.risks:null;
-const flags=(!risks?'Unavailable. Not a pass.':risks.length?risks.map(x=>x.name).join(', '):'No risks reported. Not a guarantee.');
-const w=el('button',db.w.includes(mint)?'Stop watching':'Watch token','solid');w.id='watch';
-w.onclick=()=>{const on=db.w.includes(mint);db.w=on?db.w.filter(x=>x!==mint):[...db.w,mint];t.base=t.last;save();w.textContent=on?'Watch token':'Stop watching';render()};
-const re=el('button','Refresh');re.onclick=()=>inspect(mint);
-const cp=el('button','Copy address');cp.onclick=()=>navigator.clipboard.writeText(mint).then(()=>cp.textContent='Copied ✓',()=>toast('Copy was blocked by the browser.'));
-const all=detail(p,r.value,t),front=el('div'),side=el('div');front.id='front';side.id='side';front.className=side.className='';
-const sh=el('button','Save share picture');sh.onclick=()=>share(t,judge(p,r.value).checks);const who=t.creator||r.value?.creator,cl=el('button','Creator page');cl.onclick=()=>creatorPage(who);
-front.append(el('h2',t.name),el('small',mint),el('br'),cp,' ',sh,' ',who?cl:'',el('p',p?`Price ${usd(p.priceUsd)} · Liquidity ${usd(p.liquidity?.usd)} · Market cap ${usd(p.marketCap)}`:m.status==='rejected'||!Array.isArray(m.value)?(String(m.reason?.message)==='429'?'Too many requests to DEX Screener. Wait a minute, then tap Refresh.':"Couldn't reach DEX Screener. Tap Refresh to try again."):'No trading pool yet. This is normal for a brand new coin.'),
-el('p',!p&&r.status==='rejected'?"Nothing found to check. Make sure this is a coin address, not a wallet, or try again shortly.":''),...all.slice(0,4),el('p','RugCheck flags: '+flags),el('br'),w,' ',re);const c=el('div');c.id='chart';
-side.append(el('h3','Price chart'),c,...all.slice(4),fold('More numbers',d),fold('Creator history (optional)',creatorBox(t.creator||r.value?.creator)));side.tabIndex=0;L.replaceChildren(front,side);chart(c,p?.pairAddress,mint)}
-let tf=5,graph;
-async function chart(host,pool,mint){const bar=el('div'),box=el('div');box.id='plot';bar.id='tf';
-const say=m=>{box.style.height='auto';box.replaceChildren(el('p',m))};host.style.height='auto';host.replaceChildren(bar,box);if(!pool)return say('No trading pool yet, so there is no chart.');for(const n of [1,5,15]){const b=el('button',n+' min');b.setAttribute('aria-pressed',n===tf);b.onclick=()=>{tf=n;chart(host,pool,mint)};bar.append(b)}
-say('Loading chart…');const want=tf;
-try{const j=await get(`https://api.geckoterminal.com/api/v2/networks/solana/pools/${pool}/ohlcv/minute?aggregate=${want}&limit=200&currency=usd&token=${mint}`);
-const rows=j.data.attributes.ohlcv_list.map(([time,open,high,low,close])=>({time,open,high,low,close})).sort((a,b)=>a.time-b.time);
-if(!box.isConnected)return;if(!rows.length)return say('No trades to chart yet.');if(!window.LightweightCharts)return say("The chart tool couldn't load.");box.replaceChildren();box.style.height='260px';graph?.remove();graph=null;
-const g=graph=LightweightCharts.createChart(box,{autoSize:true,layout:{background:{color:'transparent'},textColor:'#101a3d'},timeScale:{timeVisible:true},localization:{priceFormatter:n=>n.toPrecision(4)}});
-g.addCandlestickSeries({priceFormat:{type:'price',precision:10,minMove:1e-10}}).setData(rows);g.timeScale().fitContent()}catch(e){say(String(e.message)==='429'?'Too many chart requests. Wait a minute, then try again.':"Couldn't load the chart. Tap a time button to try again.")}}
-const go=h=>{if(location.hash!==h)history.pushState(null,'',h)};
-async function creatorPage(w){sel=null;go('#/creator/'+w);document.body.classList.add('sheet');$('#pic')?.remove();lensImage(null);const L=$('#lens'),mine=()=>Object.values(db.t).filter(t=>t.creator===w);
-L.replaceChildren(el('p','Loading creator…'));const m=mine().slice(-30).map(t=>t.mint);let failed=false;
-if(m.length)try{const x=await get('https://api.dexscreener.com/tokens/v1/solana/'+m.join(','));m.forEach(k=>price(k,x));save()}catch{failed=true}
-if(location.hash!=='#/creator/'+w)return;const a=mine(),priced=a.filter(t=>pct(t)!=null),front=el('div'),side=el('div');front.id='front';side.id='side';
-front.append(el('h2','Creator '+w.slice(0,4)+'…'+w.slice(-4)),el('small',w),el('p',`${a.length} launches seen in this browser`),el('p',`${a.filter(t=>t.migrated).length} migrations seen`),el('p',priced.length?`${priced.filter(t=>pct(t)<=-90).length} of ${priced.length} priced coins are down over 90% from first price seen`:"Drops over 90%: couldn't check, no prices yet"));
-if(failed)front.append(el('p','Price update failed. Figures may be old.'));
-side.append(el('h3','Launches'),...(a.length?a.reverse().map(t=>row(t,(t.migrated?'Migrated · ':'')+'since first price: '+fmt(pct(t)))):[el('p','No launches from this wallet recorded here.')]),creatorBox(w));L.replaceChildren(front,side)}
-function card(t,checks){const c=document.createElement('canvas');c.width=1200;c.height=630;const g=c.getContext('2d'),f=(n,w=400)=>g.font=`${w} ${n}px Sora, system-ui, sans-serif`;
-g.fillStyle='#e8edf8';g.fillRect(0,0,1200,630);const o=g.createLinearGradient(60,120,460,520);o.addColorStop(0,'#2448e8');o.addColorStop(.5,'#7fd4ff');o.addColorStop(1,'#ff8a47');g.fillStyle=o;g.beginPath();g.arc(260,315,210,0,7);g.fill();
-if(t.picture){g.save();g.beginPath();g.arc(260,315,140,0,7);g.clip();g.drawImage(t.picture,120,175,280,280);g.restore()}
-g.fillStyle='#101a3d';f(64,700);g.fillText(t.name,520,130,620);f(20);g.fillText(t.mint,520,170,620);
-checks.slice(0,3).forEach(([ok,text,src],i)=>{const y=260+i*100;f(30,600);g.fillText((ok===false?'⚠ ':ok?'✓ ':'? ')+text+(ok===null?": couldn't check":''),520,y,620);f(20);g.fillText('Source: '+src,520,y+34)});
-g.save();g.translate(520,562);g.fillStyle='#fff';g.strokeStyle='#101a3d';g.lineWidth=3;g.beginPath();g.arc(20,20,13,0,7);g.fill();g.stroke();g.stroke(new Path2D('M-2 26H7M33 26H42'));g.strokeStyle='#f2702f';g.lineWidth=4;g.stroke(new Path2D('M11 15H29'));g.restore();g.fillStyle='#101a3d';f(20);g.translate(48,0);g.fillText('Launch Lens · checked '+new Date().toLocaleString(),520,590,620);return c}
-function share(t,checks){const a=el('a');a.href=card(t,checks).toDataURL();a.download='launch-lens-'+t.mint.slice(0,6)+'.png';a.click()}
-const fold=(title,body)=>{const d=el('details');d.append(el('summary',title),body);return d};
-function judge(p,r){const sum=(r?.topHolders||[]).slice(0,10).reduce((a,x)=>a+(x.pct||0),0),curve=!p&&!!sel?.endsWith('pump')&&r?.topHolders?.[0]?.pct>50,top=sum>0&&!curve?sum:null,liq=p?.liquidity?.usd,x=p?.txns?.h1,dev=r?.token?.supply&&r.creatorBalance!=null?r.creatorBalance/r.token.supply*100:null;
-const auth=(k,n)=>r&&k in r?[!r[k],n+(r[k]?' authority is still active':' authority is revoked'),'RugCheck']:[null,n+' authority','RugCheck'];
-const checks=[auth('mintAuthority','Mint'),auth('freezeAuthority','Freeze'),top==null?[null,'Top 10 share','RugCheck']:[top<30,`Top 10 accounts hold ${top.toFixed(1)}%`,'RugCheck'],
-dev==null?[null,'Dev share','RugCheck']:[dev<10,`Dev holds ${dev.toFixed(1)}%`,'RugCheck'],liq==null?[null,'Liquidity','DEX Screener']:[liq>10000,`Liquidity is ${usd(liq)}`,'DEX Screener'],x?[x.buys>x.sells,`${x.buys} buys, ${x.sells} sells in 1 hour`,'DEX Screener']:[null,'Buys and sells','DEX Screener']];
-for(const k of r?.risks||[])if(k.level==='danger')checks.unshift([false,k.name,'RugCheck']);
-const rank=c=>c[0]===false?0:c[0]===null?1:2;checks.sort((a,b)=>rank(a)-rank(b));return{checks,top,curve}}
-function detail(p,r,t){const out=[],h=x=>out.push(el('h3',x));
-if(p?.priceChange){const g=el('div',null,'tiles');for(const [k,l] of [['m5','5 min'],['h1','1 hour'],['h6','6 hours'],['h24','24 hours']]){const c=el('div',p.priceChange?.[k]==null?'–':fmt(p.priceChange[k]));c.append(el('small',l));g.append(c)}out.push(g)}
-if(t.h?.length>1){h('Price seen by this app');const lo=Math.min(...t.h),hi=Math.max(...t.h),v=document.createElementNS('http://www.w3.org/2000/svg','svg'),l=document.createElementNS(v.namespaceURI,'polyline');v.setAttribute('viewBox','0 0 100 40');v.setAttribute('preserveAspectRatio','none');v.setAttribute('role','img');v.setAttribute('aria-label','Price history');
-l.setAttribute('points',t.h.map((n,i)=>`${i/(t.h.length-1)*100},${38-(n-lo)/(hi-lo||1)*36}`).join(' '));l.setAttribute('fill','none');l.setAttribute('stroke','#2448e8');l.setAttribute('vector-effect','non-scaling-stroke');l.setAttribute('stroke-width','2');v.append(l);out.push(v)}
-const {checks,top,curve}=judge(p,r);
-const line=([ok,text,src])=>{const e=el('div',null,'sig');e.append(el('span',ok===null?`${text}: couldn't check`:text),el('b',(ok===false?'⚠ ':ok?'✓ ':'? ')+src));return e};
-const verdict=[el('h3','3 things to know'),...checks.slice(0,3).map(line)];h('Other checks');out.push(...checks.slice(3).map(line));
-out.push(el('p',r?.totalHolders>0?`Holders: ${Number(r.totalHolders).toLocaleString()}`:"Holder count: couldn't check"));
-if(top!=null||curve){h('Largest token accounts');out.push(el('small',curve?"The largest account is probably Pump.fun's own pool, so the top 10 share isn't judged.":`Top 10 hold ${top.toFixed(1)}%. Pools can be among them.`));for(const a of r.topHolders.slice(0,5)){const b=el('div',null,'bar'),i=el('i');i.style.width=Math.min(a.pct,100)+'%';b.append(i);out.push(el('div',`${a.address.slice(0,4)}…${a.address.slice(-4)}  ${a.pct.toFixed(1)}%`),b)}}
-if(p){h('Market');out.push(el('p',[`Market cap ${usd(p.marketCap)}`,`FDV ${usd(p.fdv)}`,`1h volume ${usd(p.volume?.h1)}`,p.dexId&&'on '+p.dexId,p.pairCreatedAt&&`pair age ${Math.max(0,Math.round((Date.now()-p.pairCreatedAt)/60000))} min`].filter(Boolean).join(' · ')))}
-const links=el('p');for(const [n,u] of [['DEX Screener','https://dexscreener.com/solana/'],['Solscan','https://solscan.io/token/'],['RugCheck','https://rugcheck.xyz/tokens/']]){const a=el('a',n);a.href=u+t.mint;a.target='_blank';a.rel='noopener';links.append(a,'  ')}
-out.push(links,el('span'));return [...verdict,...out]}
-// OWNER: paste your FREE Helius key between the quotes. It is public, so restrict it to your site's domain in Helius.
-const SITE_KEY='';
-const HK='launchlens_helius',hkey=()=>{try{return SITE_KEY||localStorage.getItem(HK)||''}catch{return''}};
-async function rpc(method,params){const r=await fetch('https://mainnet.helius-rpc.com/?api-key='+encodeURIComponent(hkey()),{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({jsonrpc:'2.0',id:1,method,params}),signal:AbortSignal.timeout(10000)});
-if(!r.ok)throw Error(r.status===429?'Helius limit reached. Wait and try again.':r.status===401?'Helius rejected the key.':'Helius request failed.');const j=await r.json();if(j.error)throw Error('Helius: '+j.error.message);return j.result}
-function creatorBox(wallet){const box=el('div');box.id='creator';box.append(el('h3','Creator history (Helius)'));
-if(!wallet){box.append(el('p','Creator wallet unknown for this token.'));return box}
-const out=el('div');
-if(!hkey()){const i=el('input');i.type='password';i.id='hkey';i.setAttribute('aria-label','Your free Helius API key');i.placeholder='Your free Helius key';const b=el('button','Save key');
-b.onclick=()=>{const k=i.value.trim();if(!k)return toast('Paste your key first.');try{localStorage.setItem(HK,k)}catch{return toast('This browser blocked saving the key.')}box.replaceWith(creatorBox(wallet))};
-const a=el('a','Get a free key');a.href='https://dashboard.helius.dev';a.target='_blank';a.rel='noopener';box.append(el('p','Optional. Your key stays in this browser.'),i,' ',b,' ',a);return box}
-const go=el('button','Check creator','solid'),no=el('button','Forget key');
-no.onclick=()=>{localStorage.removeItem(HK);box.replaceWith(creatorBox(wallet))};
-go.onclick=async()=>{go.disabled=true;out.replaceChildren(el('p','Reading recent transactions. This takes a few seconds.'));
-try{const sigs=await rpc('getSignaturesForAddress',[wallet,{limit:100}]),mints=new Set();let read=0;
-for(const x of sigs.slice(0,25)){await new Promise(f=>setTimeout(f,150));const tx=await rpc('getTransaction',[x.signature,{encoding:'jsonParsed',maxSupportedTransactionVersion:0}]);if(!tx)continue;read++;
-const logs=(tx.meta?.logMessages||[]).join('\n');if(!tx.meta?.err&&logs.includes('6EF8rrecthR5Dkzon8Nwu78hRvfBKubJ14M5uBEwF6P')&&/Instruction: Create(V2)?(\n|$)/.test(logs))for(const b of tx.meta.postTokenBalances||[])if(!b.mint.startsWith('So1111'))mints.add(b.mint)}
-const old=sigs.at(-1)?.blockTime;
-out.replaceChildren(el('p',`${sigs.length===100?'100 or more':sigs.length} transactions found${old?', reaching back to '+new Date(old*1000).toLocaleDateString():''}. ${mints.size} Pump.fun launches seen in the latest ${read}.`));
-for(const m of mints){const b=el('button',m.slice(0,6)+'…');b.onclick=()=>inspect(m);out.append(b,' ')}}
-catch(e){out.replaceChildren(el('p',e.name==='Error'?e.message:'Could not reach Helius. Try again.'))}go.disabled=false};
-box.append(go,' ',SITE_KEY?'':no,out);return box}
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Launch Lens</title>
+<meta name="description" content="Take any Solana coin apart. See who holds it, what backs it and what its creator can still do to you."><meta name="theme-color" content="#0a2f2a"><meta property="og:title" content="Launch Lens"><meta property="og:description" content="Take any Solana coin apart. See who holds it, what backs it and what its creator can still do to you."><meta property="og:url" content="https://demonfuel14-prog.github.io/launch-lens/"><meta property="og:image" content="https://demonfuel14-prog.github.io/launch-lens/share.png"><meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-4 -4 48 48'%3E%3Crect x='-4' y='-4' width='48' height='48' rx='11' fill='%230a2f2a'/%3E%3Cg fill='none' stroke='%23e9a27c' stroke-width='3.6' stroke-linecap='round'%3E%3Ccircle cx='20' cy='20' r='12'/%3E%3Cpath d='M2 26H8M32 26H38M13 15H27'/%3E%3C/g%3E%3C/svg%3E"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wdth,wght@75..100,400..700&display=swap">
+<style>
+:root{color-scheme:dark;--bg:#061d1a;--ink:#edf2e9;--dim:#a9beb4;--cu:#e9a27c;--bad:#ff8f70;--good:#a5dcc0;--line:#edf2e926}
+*{box-sizing:border-box;min-width:0}html{scroll-padding:0;background:var(--bg)}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 "Instrument Sans","Helvetica Neue",Arial,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
+button,input{font:inherit;color:inherit}button{cursor:pointer;background:none;border:0;padding:0;text-align:inherit}
+h1,h2,p{margin:0}:focus-visible{outline:2px solid var(--ink);outline-offset:4px;border-radius:6px}
+canvas{position:fixed;inset:0;width:100%;height:100%;height:100lvh;display:block}
+header,main{position:relative;z-index:1}main{pointer-events:none}main form,main button,main a,#feed{pointer-events:auto}
+.x{padding-left:max(5vw,20px,env(safe-area-inset-left,0px));padding-right:max(5vw,20px,env(safe-area-inset-right,0px))}
+header{position:absolute;inset:0 0 auto;display:flex;align-items:center;justify-content:space-between;padding-block:26px;gap:20px}
+.logo{display:flex;align-items:center;gap:11px;font-weight:600;font-size:19px;letter-spacing:-.02em}.logo svg{width:38px;height:28px}
+header button{min-height:44px;font-weight:500}header button:hover,.rowhd button:hover{color:var(--cu)}
+.ch{min-height:100vh;min-height:100svh;display:flex;flex-direction:column;justify-content:center;padding-block:96px 130px}
+.ch:not(.first){min-height:135vh}.ch>div{width:min(41vw,600px)}
+.ch:not(.first)>div{position:sticky;top:26vh}
+.ch:not(.first){justify-content:flex-start;padding-top:26vh}
+h1{font-size:clamp(56px,8.1vw,148px);line-height:.9;letter-spacing:-.062em;font-weight:500}
+.first p{font-size:clamp(18px,1.45vw,23px);line-height:1.4;color:var(--dim);max-width:25em;margin:26px 0 30px}
+form{display:flex;width:min(100%,480px);background:#edf2e9;border-radius:14px;padding:6px;color:#0a2320}
+form input{flex:1;border:0;background:none;padding:0 14px;min-height:50px;font-size:17px;outline-offset:-2px;color:#0a2320}form input::placeholder{color:#4b615b;opacity:1}
+form button{background:#0a2f2a;color:#edf2e9;border-radius:9px;padding:0 20px;min-height:50px;font-weight:600;white-space:nowrap}form button:hover{background:#14564c}
+#say{font-size:15px;min-height:1.5em;margin:10px 0 0}
+.ch h2{font-size:clamp(44px,5.7vw,104px);line-height:.93;letter-spacing:-.055em;font-weight:500;text-wrap:balance;font-variant-numeric:tabular-nums}
+.ch .k{font-size:clamp(18px,1.4vw,22px);font-weight:600;margin-bottom:16px;display:flex;align-items:center;gap:10px}
+.ch .k i{width:11px;height:11px;border-radius:50%;background:var(--good)}.off .k i{background:var(--bad)}.unk .k i{background:#8fa39a}.unk .k span{color:var(--dim)!important}
+#sum .k i{display:none}.k span{color:var(--bad);font-weight:500}
+.off h2{color:var(--bad)}
+.ch .d{font-size:clamp(18px,1.4vw,22px);line-height:1.42;margin-top:24px;max-width:25em}.ch .w{color:var(--dim);margin-top:12px;max-width:31em}
+/* the one glass element */
+#bar{position:fixed;z-index:3;left:50%;bottom:calc(18px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);width:min(940px,calc(100% - 32px));display:flex;align-items:center;gap:8px;padding:7px;border-radius:18px;background:#12403acc;border:1px solid #ffffff24;box-shadow:inset 0 1px 0 #ffffff30,0 18px 40px #02100e80;backdrop-filter:blur(20px) saturate(1.5);-webkit-backdrop-filter:blur(20px) saturate(1.5)}
+#bar{transition:transform .35s cubic-bezier(.2,.8,.2,1),visibility .35s}#bar.away{transform:translate(-50%,140%);visibility:hidden}
+#who{display:flex;align-items:center;gap:4px;flex:none}#who button{width:44px;height:44px;border-radius:11px;display:grid;place-items:center}#who button:hover{background:#ffffff1a}#who svg{width:18px;height:18px}
+#who b{font-weight:600;width:6.4em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:center;letter-spacing:-.01em}
+#segs{display:flex;flex:1;gap:3px}#segs button{flex:1;min-height:44px;padding:0 6px;border-radius:11px;font-size:15px;font-weight:500;text-align:center;position:relative;white-space:nowrap}
+#segs button::after{content:"";position:absolute;left:12px;right:12px;bottom:5px;height:2px;border-radius:2px;background:var(--good);opacity:.65}#segs .off::after{background:var(--bad);opacity:1}#segs .unk::after{background:#8fa39a}
+#segs button:hover:not([aria-current=true]){background:#ffffff14}#segs [aria-current=true]{background:#edf2e9;color:#0a2320}#segs [aria-current=true]::after{background:#1f7a5c}#segs [aria-current=true].off::after{background:#d2472a}
+#watch{flex:none;min-height:44px;padding:0 18px;border-radius:11px;background:var(--cu);color:#2b1006;font-weight:600;width:7.2em;text-align:center}#watch:hover{background:#ffc09e}
+#drop{position:fixed;z-index:4;top:calc(16px + env(safe-area-inset-top,0px));left:50%;width:min(370px,calc(100% - 40px));display:flex;align-items:center;gap:12px;padding:8px 16px 8px 8px;min-height:60px;border-radius:30px;background:#edf2e9;color:#0a2320;box-shadow:0 14px 34px #02100e8c;transform:translate(-50%,-180%);visibility:hidden;transition:transform .3s cubic-bezier(.5,0,.8,.4),visibility .3s}
+#drop.in{transform:translate(-50%,0);visibility:visible;transition:transform .62s cubic-bezier(.2,1.35,.4,1),visibility 0s}
+#drop:hover{background:#fff}#drop:focus-visible{outline-color:var(--cu);border-radius:30px}
+#drop .ic{width:44px;height:44px;border-radius:50%;background:var(--cu);color:#2b1006;display:grid;place-items:center;flex:none}#drop .ic svg{width:25px;fill:currentColor}#drop.in .ic{animation:roll .8s cubic-bezier(.2,.8,.2,1)}
+@keyframes roll{from{transform:rotate(-300deg)}}
+#drop .t{flex:1;line-height:1.2}#drop b{display:block;font-size:18px;letter-spacing:-.02em;font-weight:600}#drop .t span{font-size:14.5px;color:#43605a}#drop .v{font-weight:600;font-size:15px;white-space:nowrap}#drop .v.off{color:#a92c10}
+/* launches */
+#feed{background:#edf2e9;color:#0a2320;color-scheme:light;padding-block:clamp(70px,9vw,140px) 150px;--line:#0a232026;position:relative}
+#feed :focus-visible{outline-color:#0a2320}
+.rowhd{display:flex;align-items:end;justify-content:space-between;gap:24px;flex-wrap:wrap;margin-bottom:34px}
+#feed h2{font-size:clamp(44px,5.7vw,104px);line-height:.93;letter-spacing:-.055em;font-weight:500}
+.flt{display:flex;gap:4px}.flt button{min-height:44px;padding:0 16px;border-radius:10px;font-weight:500}.flt [aria-pressed=true]{background:#0a2f2a;color:#edf2e9}
+.r{display:grid;grid-template-columns:52px minmax(0,1.5fr) minmax(0,1.2fr) minmax(0,1.4fr) minmax(0,1.3fr) 24px;gap:18px;align-items:center;width:100%;min-height:76px;border-top:1px solid var(--line);font-size:18px;transition:background .15s}
+.r:hover{background:#dbe7dc}.r:hover .go{transform:translateX(4px)}.go{transition:transform .2s;width:20px}
+.r .ic{width:44px;height:44px;border-radius:50%;background:#0a2f2a;color:#f0c3a8;display:grid;place-items:center}.r .ic svg{width:25px;fill:currentColor}
+.r b{font-size:21px;font-weight:600;letter-spacing:-.025em}.r .n{font-variant-numeric:tabular-nums}
+.marks{display:flex;gap:4px}.marks i{height:26px;flex:1;max-width:38px;border-radius:5px;background:#8cc3a6}.marks i.off{background:#df5b3c}.marks i.unk{background:#b9c6bd}
+.r .v{font-weight:500}.r .v.off{color:#a92c10}
+.note{margin-top:24px;color:#43605a}
+@media(max-width:900px){
+ .ch>div{width:100%}.ch.first{justify-content:flex-end;padding-bottom:112px}h1{font-size:clamp(56px,18vw,120px)}.first p{margin:16px 0 18px}
+ .ch:not(.first){padding-top:54vh;min-height:150vh;padding-bottom:24vh}.ch:not(.first)>div{top:54vh}.ch h2{font-size:clamp(40px,11.5vw,80px)}.ch .k{margin-bottom:8px}.ch .d{margin-top:12px}.ch .w{margin-top:6px;font-size:16px}
+ #drop{top:calc(78px + env(safe-area-inset-top,0px))}
+ #bar{flex-wrap:wrap;gap:4px}#who{flex:1}#who b{flex:1}#segs{order:3;flex:1 0 100%}#segs button{font-size:13.5px;padding:0 2px}
+ .r{grid-template-columns:44px minmax(0,1fr) minmax(0,.9fr);gap:4px 14px;padding:14px 0}.r .n{text-align:right}.r .marks{grid-column:2}.marks i{height:12px}.r .v{text-align:right;font-size:15px}.go{display:none}.r .ic{grid-row:1/3}
+ header button{font-size:16px}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+
+[hidden]{display:none!important}
+header nav{display:flex;gap:30px;align-items:center}header a{color:inherit;text-decoration:none;min-height:44px;display:flex;align-items:center;font-weight:500}header a:hover{color:var(--cu)}
+.ch h2,.r b,#drop b{overflow-wrap:anywhere}.r b,#drop b,#drop .t span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:block}
+.ic img{width:100%;height:100%;border-radius:50%;object-fit:cover;display:block}.ic{font-weight:600;font-size:17px;overflow:hidden}
+.act{display:flex;flex-wrap:wrap;gap:8px 22px;margin-top:22px}.act button,.act a{min-height:44px;display:flex;align-items:center;color:inherit;font-weight:500;font-size:17px;text-decoration:underline;text-decoration-color:#edf2e966;text-underline-offset:5px}.act a:hover,.act button:hover{color:var(--cu)}main .act a{pointer-events:auto}
+.flag{margin-top:16px;color:var(--bad)}
+#status{color:#43605a;margin:14px 0 0}#feed .note a{color:inherit;text-underline-offset:4px}.more{display:flex;gap:26px;flex-wrap:wrap;margin-top:40px}.more a{color:inherit;font-weight:600;font-size:20px;min-height:44px;text-underline-offset:5px}
+.flt{flex-wrap:wrap}
+@media(min-width:901px){#drop{left:39%}}@media(max-width:1180px){header nav a.d{display:none}}
+</style></head><body>
+<canvas role="img" aria-label="A machined metal coin that opens into five layers as you scroll"></canvas>
+<header class="x"><div class="logo"><svg viewBox="-4 5 48 30" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round"><circle cx="20" cy="20" r="13"/><path d="M-2 26H7M33 26H42M12 15H28"/></svg>Launch Lens</div><nav><a class="d" href="tools.html?v=wal">Creators</a><a class="d" href="tools.html?v=smart">Wallets</a><a class="d" href="tools.html?v=out">Outcomes</a><a id="toFeed" href="#feed">New launches</a></nav></header>
+<main>
+ <section class="ch first x"><div><h1>Take any coin apart</h1><p>See who holds it, what backs it and what its creator can still do to you, before you buy.</p>
+  <form><input type="text" id="q" aria-label="Coin name or address" placeholder="Name or address" autocomplete="off" spellcheck="false"><button>Take it apart</button></form><p id="say" role="status"></p></div></section>
+ <section class="ch x" id="sum"><div></div></section>
+ <section class="ch x l"><div></div></section><section class="ch x l"><div></div></section><section class="ch x l"><div></div></section><section class="ch x l"><div></div></section><section class="ch x l"><div></div></section>
+ <section id="feed" class="x"><div class="rowhd"><div><h2>Just launched</h2><p id="status" role="status">Connecting…</p></div><div class="flt" role="group" aria-label="Show"><button type="button" data-f="new" aria-pressed="true">New</button><button type="button" data-f="mig" aria-pressed="false">Migrated</button><button type="button" data-f="w" aria-pressed="false">Watching</button><button type="button" id="hold">Pause</button></div></div><div id="rows"></div>
+  <div class="more"><a href="tools.html?v=wal">Creators</a><a href="tools.html?v=smart">Wallet tracking</a><a href="tools.html?v=out">Outcomes</a><a href="tools.html?v=watch">Price alerts</a></div>
+  <p class="note">Launches come from PumpPortal, prices from <a href="https://dexscreener.com" rel="noopener">DEX Screener</a> and safety checks from <a href="https://rugcheck.xyz" rel="noopener">RugCheck</a>. A pass is not a guarantee, and nothing here is financial advice.</p></section>
+</main>
+<button id="drop" type="button"></button>
+<div id="bar"><div id="who"><button type="button" id="prev" aria-label="Previous coin"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M13 3l-7 7 7 7"/></svg></button><b></b><button type="button" id="next" aria-label="Next coin"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M7 3l7 7-7 7"/></svg></button></div><div id="segs"></div><button id="watch" type="button">Watch</button></div>
+
+<script id="fs" type="x-shader">#version 300 es
+precision highp float;out vec4 O;
+uniform vec2 res,off;uniform float foc,aa,pick,g,pool,dev,buy,T,cs,sn;uniform vec3 ro;uniform mat3 cam;uniform sampler2D atlas;
+uniform float ys[5];uniform vec3 seg[10];uniform vec2 perm;uniform vec2 permOk;uniform vec2 okA;uniform float okB,okT;
+float sat(float x){return clamp(x,0.,1.);}
+vec3 lin(int h){vec3 c=vec3(float((h>>16)&255),float((h>>8)&255),float(h&255))/255.;return c*c;}
+float hash(float p){return fract(sin(p*127.1)*43758.5453);}float hash2(vec2 p){return fract(sin(dot(p,vec2(41.3,289.1)))*43758.5453);}
+float bx(vec2 p,vec2 c,vec2 s,float b){vec2 d=abs(p-c)-s;return 1.-smoothstep(-b,b,max(d.x,d.y));}
+vec3 LD;
+mat3 SIg;
+mat3 S(){return mat3(cs,0.,-sn,0.,1.,0.,sn,0.,cs);}
+vec3 env(vec3 d,float b){vec3 c=mix(vec3(.004,.022,.019),vec3(.10,.20,.175),smoothstep(-.6,.9,d.y));
+ float a=atan(d.x,d.z);
+ if(d.y>.03){vec2 q=d.xz/(d.y+.12);c+=vec3(2.5,2.45,2.3)*bx(q,vec2(-.8,-.1),vec2(.5,1.05),.08+b);c+=vec3(1.0,.62,.42)*bx(q,vec2(1.55,-.5),vec2(.2,1.2),.08+b);}
+ c+=vec3(1.7,1.75,1.65)*bx(vec2(a,d.y),vec2(-1.05,.12),vec2(.16,.5),.05+b);c+=vec3(.9,.5,.3)*bx(vec2(a,d.y),vec2(1.5,.05),vec2(.1,.45),.05+b);
+ c+=vec3(.55,.62,.58)*bx(vec2(a,d.y),vec2(.1,-.35),vec2(.5,.06),.08+b);return c;}
+float rc(float r,float y,float R,float h,float b){vec2 d=vec2(r-R+b,abs(y)-h+b);return min(max(d.x,d.y),0.)+length(max(d,0.))-b;}
+float hd(){return mix(.045,.15,g);}
+float reed(vec3 p,float r){return r+.0065*cos(atan(p.z,p.x)*96.)*smoothstep(.93,.99,r);}
+vec2 rot(vec2 p,float a){float c=cos(a),s=sin(a);return vec2(c*p.x+s*p.y,c*p.y-s*p.x);}
+float map(int id,vec3 p){float r=length(p.xz),d;
+ if(id==0){d=rc(reed(p,r),p.y,1.,.05,.014);d=max(d,-max(r-.8,.024-p.y));
+  float h=textureLod(atlas,p.xz/1.5+.5,0.).r;d=min(d,max((p.y-.024-h*.05)*.55,max(r-.72,-p.y)));
+  float a=atan(p.z,p.x),w=6.28318/88.;a=(fract(a/w+.5)-.5)*w;d=min(d,length(vec3(r*cos(a)-.885,p.y-.05,r*sin(a)))-.021);return d;}
+ if(id==1){d=rc(reed(p,r),p.y,1.,.035,.012);if(p.y<.02&&r>.97)return d;float a=atan(p.x,-p.z);
+  for(int i=0;i<10;i++){float da=a-seg[i].x;da=abs(da-6.28318*floor(da/6.28318+.5));vec3 q=vec3(min(da-seg[i].y,.7)*r+.012,abs(r-.645)-.235,p.y-.035-seg[i].z*g);
+   d=min(d,min(max(q.x,max(q.y,q.z)),0.)+length(max(q,vec3(0.)))-.010);}
+  float hh=.03+dev*g;d=min(d,rc(r,p.y-.035,.23,hh,.014));return d*.82;}
+ if(id==2){float H=hd();d=rc(reed(p,r),p.y,1.,H,.014);for(int k=0;k<6;k++){float rk=.2+.134*float(k),yk=-H+.03+float(k)*(2.*H-.05)/5.6;d=max(d,-(max(r-rk,yk-p.y)));}return d;}
+ if(id==3){d=rc(reed(p,r),p.y,1.,.035,.012);d=max(d,-max(r-.9,.026-p.y));
+  for(int i=0;i<2;i++){vec3 q=p;q.x-=i==0?-.42:.42;float rr=length(q.xz);d=max(d,-max(abs(rr-.355)-.022,.005-p.y));
+   float b=rc(rr+.004*cos(atan(q.z,q.x)*40.)*step(.2,rr),p.y-.03,.29,.03+.10*g,.016);vec2 s=rot(q.xz,i==0?perm.x:perm.y);
+   b=max(b,-max(max(abs(s.x)-.028,abs(s.y)-.17),(.045+.02*g)-p.y));b=max(b,-max(length(s-vec2(0.,.0))-.062,(.045+.02*g)-p.y));d=min(d,b);}
+  vec2 c=abs(p.xz)-vec2(0.,.68);vec3 q=vec3(p.x,p.y-.03,abs(p.z)-.68);float s=length(q*vec3(1.,1.6,1.))-.06;s=max(s,-max(abs(q.x)-.01,.022-q.y));d=min(d,s*.7);return d;}
+ d=rc(reed(p,r),p.y,1.,.035,.012);if(p.y<.02&&r>.97)return d;float w=6.28318/60.,a=atan(p.x,-p.z);if(a<0.)a+=6.28318;float i=floor(a/w),l=(fract(a/w)-.5)*w;
+ float h=.03+g*(.05+.21*pow(hash(i+3.),1.6));vec3 q=vec3(abs(r*sin(l))-.35*w*r+.006,abs(r-.62)-.27,p.y-.035-h);d=min(d,min(min(max(q.x,max(q.y,q.z)),0.)+length(max(q,vec3(0.)))-.007,(w*.5-abs(l))*r+.012));d=min(d,rc(r,p.y-.035,.26,.035,.012));return d;}
+vec2 ext(int i){return i==0?vec2(-.055,.085):i==1?vec2(-.04,.05+.36*g):i==2?vec2(-hd()-.005,hd()+.005):i==3?vec2(-.04,.07+.12*g):vec2(-.04,.08+.28*g);}
+vec2 bound(vec3 o,vec3 d,vec2 y){float a=(y.x-o.y)/d.y,b=(y.y-o.y)/d.y;float t0=min(a,b),t1=max(a,b);float A=dot(d.xz,d.xz),B=dot(o.xz,d.xz),D=B*B-A*(dot(o.xz,o.xz)-1.02);if(D<0.)return vec2(1.,0.);D=sqrt(D);return vec2(max(t0,(-B-D)/A),min(t1,(-B+D)/A));}
+// material: rgb tint, a: 0 metal .. 1 enamel
+vec4 mat(int id,vec3 p,vec3 n,out float ro_){float r=length(p.xz);ro_=.05;vec4 steel=vec4(lin(0xdfe6e1),0.),gun=vec4(lin(0x64736f),0.),cu=vec4(lin(0xf0a680),0.);
+ vec4 good=vec4(lin(0x9ad8b8),0.),bad=vec4(lin(0xff6a45),.75),bone=vec4(lin(0xe9efe4),.6);
+ if(id==0){if(r<.8&&p.y>.015){float h=textureLod(atlas,p.xz/1.5+.5,0.).r;if(h>.25)return vec4(lin(0xf7f3e8),0.);ro_=.28;return vec4(lin(0xcf7d55),0.);}return cu;}
+ if(id==1){if(r<.235&&p.y>.043)return okA.y>.5?bone:bad;if(p.y>.043&&r>.39&&r<.9)return okA.x>1.5?bone:okA.x>.5?good:bad;ro_=.18;return r>.92?steel:gun;}
+ if(id==2){if(r>.9)return steel;ro_=.2;return vec4(lin(0xb9c9c2),0.);}
+ if(id==3){for(int i=0;i<2;i++){vec2 q=p.xz-vec2(i==0?-.42:.42,0.);float rr=length(q);float pk=i==0?permOk.x:permOk.y;bool ok=pk>.5;if(rr<.30&&p.y>.035){return p.y<.055+.03*g&&n.y>.5?vec4(vec3(.004),1.):steel;}if(abs(rr-.355)<.024)return pk>1.5?bone:ok?vec4(lin(0x57c795),.8):vec4(lin(0xff5a34),.8);}
+  if(r>.905)return cu;ro_=.22;return vec4(lin(0x4a5d58),0.);}
+ if(p.y>.043&&r>.34&&r<.9){float a=atan(p.x,-p.z);if(a<0.)a+=6.28318;return okT<.5?bone:a/6.28318<buy?good:bad;}if(r<.27&&p.y>.043)return cu;ro_=.18;return r>.92?steel:gun;}
+bool trace(vec3 o,vec3 d,int steps,out float bt,out int bi){bt=1e5;bi=-1;for(int i=0;i<5;i++){vec3 q=o;q.y-=ys[i];vec2 b=bound(q,d,ext(i));if(b.y<max(b.x,0.)||b.x>bt)continue;float t=max(b.x,0.)+.001;
+  for(int k=0;k<steps;k++){float h=map(i,q+d*t);if(h<.0007*(1.+t*.15)){if(t<bt){bt=t;bi=i;}break;}t+=h*.86;if(t>b.y||t>bt)break;}}return bi>=0;}
+float shad(vec3 p,int me){float s=1.;for(int i=0;i<5;i++){if(i==me)continue;float gg=ys[i]-p.y;if(gg<=0.)continue;vec2 q=p.xz+LD.xz*gg/LD.y;float w=.04+.25*gg;s*=mix(1.,smoothstep(1.-w,1.+w,length(q)),.86/(1.+.18*gg));}
+ vec3 q=p;q.y-=ys[me];float t=.012;for(int k=0;k<14;k++){float h=map(me,q+LD*t);s=min(s,max(.12,9.*h/t));t+=clamp(h,.012,.07);if(t>.55||s<.13)break;}return s;}
+vec3 back(vec2 uv){vec2 q=(uv-off)*vec2(.62,.8);float k=exp(-dot(q,q)*1.1);vec3 c=mix(lin(0x051a17),lin(0x17594f),k*.9);return c;}
+vec3 fastRef(vec3 o,vec3 d,float b){ // what a surface sees: neighbouring layers, else the studio
+ vec3 w=S()*d;vec3 e=env(w,b);float bt=1e5;int bi=-1;for(int i=0;i<5;i++){float y=ys[i]+(d.y>0.?-.04:.04);float t=(y-o.y)/d.y;if(t>.03&&t<bt){vec2 q=o.xz+d.xz*t;if(dot(q,q)<1.){bt=t;bi=i;}}}
+ if(bi>=0){vec3 c=bi==0?lin(0xb06a48):lin(0x5c6d68);e=c*(d.y>0.?.10:.38);}return e;}
+vec3 shadeHit(vec3 o,vec3 d,float t,int id){vec3 p=o+d*t,q=p;q.y-=ys[id];vec2 e=vec2(.0016,0.);
+ vec3 n=normalize(vec3(map(id,q+e.xyy)-map(id,q-e.xyy),map(id,q+e.yxy)-map(id,q-e.yxy),map(id,q+e.yyx)-map(id,q-e.yyx)));
+ float rg;vec4 m=mat(id,q,n,rg);float r=length(q.xz);
+ if(n.y>.97&&m.a<.1&&r>.02){float l=hash(floor(r*260.))-.5;n=normalize(n+vec3(q.x/r,0.,q.z/r)*l*(rg>.1?.10:.03));}
+ float an=0.,an2=0.;if(n.y>.9&&m.a<.1&&r>.02){vec3 tg=vec3(-q.z/r,0.,q.x/r);vec3 l2=normalize(SIg*vec3(.8,.75,-.5));vec3 h1=normalize(LD-d),h2=normalize(l2-d);float a1=dot(tg,h1),a2=dot(tg,h2);an=pow(sqrt(max(0.,1.-a1*a1)),150.);an2=pow(sqrt(max(0.,1.-a2*a2)),260.);}
+ float ao=1.;for(int k=1;k<4;k++){float h=.035*float(k);ao-=max(0.,h-map(id,q+n*h))*(5.5/float(k));}ao=clamp(ao,.12,1.);
+ float s=shad(p+n*.004,id);vec3 rd=reflect(d,n);float fr=pow(1.-sat(dot(-d,n)),5.);vec3 E=fastRef(p+n*.004,rd,rg);float df=sat(dot(n,LD));
+ vec3 metal=E*mix(m.rgb,vec3(1.),fr*.7)*(.25+.75*mix(ao,1.,.2))*(.45+.55*s)+m.rgb*(.05+.42*df*s)*ao;
+ vec3 en=m.rgb*(.13+1.0*df*s)*ao+E*(.045+.6*fr)*ao;if(n.y>.9&&m.a<.1)metal=metal*.62+(m.rgb*an*1.15+m.rgb*vec3(1.,.72,.55)*an2*.8)*(.35+.65*s)*ao;return mix(metal,en,m.a);}
+vec3 shade(vec2 fc){vec2 uv=(fc-.5*res)/res.y*2.-off;mat3 SP=S(),SI=transpose(SP);SIg=SI;LD=normalize(SI*vec3(-.55,1.,.28));
+ vec3 rw=normalize(cam*vec3(uv,foc)),o=SI*ro,d=SI*rw;float t;int id;bool hit=trace(o,d,64,t,id);vec3 c=hit?shadeHit(o,d,t,id):back(uv+off);
+ // the pool: a real surface sitting in the basin
+ float lv=-hd()+.03+pool*(2.*hd()-.05);float tl=(ys[2]+lv-o.y)/d.y;vec2 lp=o.xz+d.xz*tl;float rb=.2+.134*clamp(floor((lv+hd()-.03)/((2.*hd()-.05)/5.6)),0.,5.);
+ if(g>.02&&pool>.012&&d.y<0.&&tl>0.&&tl<t+.002&&length(lp)<rb-.001&&(id==2||!hit)){float dep=(t-tl)*-d.y;float r=length(lp);
+  vec3 n=vec3(0.,1.,0.);n.x+=.018*cos(lp.x*13.+T*1.3+lp.y*5.)+.010*cos(lp.y*27.-T*1.9);n.z+=.018*cos(lp.y*11.-T*1.1+lp.x*7.)+.010*cos(lp.x*23.+T*1.6);n.xz-=lp/max(r,.01)*.5*smoothstep(rb-.03,rb,r);n=normalize(n);
+  float fr=.03+.97*pow(1.-sat(dot(-d,n)),5.);vec3 ab=okB>.5?vec3(9.,1.5,1.9):vec3(.7,6.,9.);vec3 body=c*exp(-ab*dep*1.6)*.9+(okB>.5?lin(0x1c8f8c):lin(0xe0532f))*(1.-exp(-dep*7.))*.42;
+  vec3 pw=vec3(lp.x,ys[2]+lv,lp.y);c=mix(body*(.5+.5*shad(pw+vec3(0.,.01,0.),2)),fastRef(pw,reflect(d,n),.02),fr*.95)+pow(sat(dot(reflect(d,n),LD)),240.)*1.2;}
+ return c;}
+void main(){vec3 s=vec3(0.);int n=int(aa);for(int i=0;i<n;i++)for(int j=0;j<n;j++){vec3 c=shade(gl_FragCoord.xy+(vec2(i,j)+.5)/float(n)-.5);c=c*1.12;c=c*(1.+c*.12)/(1.+c*.42);s+=sqrt(clamp(c,0.,1.));}
+ s/=float(n*n);s+=(hash2(gl_FragCoord.xy)-.5)/200.;O=vec4(s,1.);}
+</script>
+<script>{
+const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
+const still=matchMedia('(prefers-reduced-motion: reduce)').matches,small=()=>innerWidth<=900;
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const usd=n=>n>=1e9?'$'+(n/1e9).toFixed(1)+'B':n>=1e6?'$'+(n/1e6).toFixed(1)+'M':n>=1e3?'$'+(n/1e3).toFixed(n<1e5?1:0)+'K':'$'+Math.round(n);
+const pc=n=>(n>=10?Math.round(n):n>0&&n<.1?'under 0.1':+n.toFixed(1))+'%';
+const ADDR=/^[1-9A-HJ-NP-Za-km-z]{32,44}$/,MOON='M62 12A40 40 0 1 0 88 66A34 34 0 0 1 62 12Z';
+
+/* ---- saved data, shared with tools.html ---- */
+const KEY='launchlens';let db={t:{},w:[]};
+const load=()=>{try{const x=JSON.parse(localStorage.getItem(KEY));if(x&&typeof x.t==='object'&&x.t&&Array.isArray(x.w))return x}catch{}};db=load()||db;
+let dirtyDb=false;const save=()=>{dirtyDb=false;try{const o=load();if(o){for(const k in o.t)if(!db.t[k]&&o.w.includes(k))db.t[k]=o.t[k];if(o.wl)db.wl=o.wl}localStorage.setItem(KEY,JSON.stringify(db))}catch{}};
+addEventListener('storage',e=>{if(e.key!==KEY)return;const o=load();if(o){db.w=o.w;for(const m of o.w)db.t[m]??=o.t[m];rows();text()}});
+const rec=(m,x={})=>db.t[m]=Object.assign(db.t[m]||{mint:m,seen:Date.now(),name:m.slice(0,6)},x);
+const madeBy=w=>w?Object.values(db.t).filter(t=>t.creator===w).length:0;
+
+/* ---- one coin, as the page understands it. null always means "couldn't check" ---- */
+const EX={ex:true,name:'Halfmoon',cap:9100,liq:2300,top:71,hold:[17.8,13.5,10.3,7.8,5.9,4.5,3.4,2.6,2,1.5],dev:18.4,mint:true,frz:true,buy:64,sell:141,made:14,risks:[]};
+const cache=new Map();let cur=EX;
+const layers=c=>{const L=(s,h,d='',w='')=>({s,h,d,w});if(c.load)return NM.map(()=>L('unk','Checking…'));const n=c.name,out=[];
+ out.push(c.made==null?L('unk','Creator unknown','We couldn’t find which wallet made this coin.'):c.made<=1?L('ok','First one seen',`We haven’t seen another coin from this creator.`,'A short history is normal. It isn’t proof of anything, good or bad.'):L(c.made<5?'ok':'off',c.made+' launches',`${n} is one of ${c.made} coins we know of from the same creator.`,c.made<5?'A few launches is common. Check how the others ended.':'People who launch this often usually move on fast. Check how their last few ended.'));
+ const dv=c.dev==null?'We couldn’t check what the creator still holds.':`The creator holds ${pc(c.dev)}, shown as the post in the middle.`;
+ out.push(c.top==null?L('unk','Holders not checked',c.dev==null?'RugCheck has no holder list for this coin yet.':dv):L(c.top<30&&!(c.dev>=10)?'ok':'off',`${pc(c.top)} in ${c.hold.length} wallet${c.hold.length===1?'':'s'}`,dv,(c.top<30?'Each block is one wallet. Low, even blocks mean no single holder can sink the price alone.':'Each block is one wallet. When a few tower over the rest, any one of them selling can sink the price.')+(c.pooled?' The trading pool isn’t counted.':'')));
+ out.push(c.liq==null?L('unk','No pool to check',c.curve?'This coin is still on its launch curve, so it has no open pool yet.':'We couldn’t find a trading pool with a known size.'):L(c.liq>1e4?'ok':'off',`${usd(c.liq)} in the pool`,c.cap?`That backs a ${usd(c.cap)} market cap.`:'',c.liq>1e4?'The pool is what you sell into. This one can take small sells without a big drop.':'The pool is what you sell into. This one is a puddle, so even small sells will move the price.'));
+ const wd=v=>v==null?'not checked':v?'locked':'open',bad=c.mint===false||c.frz===false;
+ out.push(!bad&&(c.mint==null||c.frz==null)?L('unk','Locks not checked',`Printing more coins: ${wd(c.mint)}. Freezing wallets: ${wd(c.frz)}.`):L(bad?'off':'ok',!bad?'Both locked':c.mint===false&&c.frz===false?'Nothing locked':c.mint===false?'Can print more':'Can freeze you',`Printing more coins: ${wd(c.mint)}. Freezing wallets: ${wd(c.frz)}.`,bad?'An open lock means the creator can still use that control on holders.':'The creator gave up both controls, and can’t take them back.'));
+ out.push(c.buy==null||!(c.buy+c.sell)?L('unk','No trades to check','We found no trades in the last hour.'):L(c.buy>c.sell?'ok':'off',c.buy>c.sell?'More buying':c.buy===c.sell?'Evenly split':'More selling',`${c.buy.toLocaleString()} buys and ${c.sell.toLocaleString()} sells in the last hour.`,'The ring is one hour of trades. Green is the share that bought, orange is the share that sold.'));
+ return out};
+const NM=['Face','Holders','Pool','Locks','Trades'];
+const tally=c=>{const l=layers(c);return{off:l.filter(x=>x.s==='off').length,unk:l.filter(x=>x.s==='unk').length,l}};
+const verdict=c=>{const{off,unk}=tally(c);return c.load?'Checking…':off?`${off} of 5 off`:c.risks?.length?'RugCheck warning':c.fresh?'Too new to check':unk?`${5-unk} of 5 fine, ${unk} unknown`:'Nothing off'};
+
+const V=(a,b)=>a.map((x,i)=>x-b[i]),dot=(a,b)=>a.reduce((s,x,i)=>s+x*b[i],0),nrm=a=>{const l=Math.hypot(...a);return a.map(x=>x/l)},crs=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
+const aim=(ro,to)=>{const F=nrm(V(to,ro)),R=nrm(crs(F,[0,1,0])),U=crs(R,F);return{ro,F,R,U,m:[...R,...U,...F]}};
+class Scene{
+ constructor(el,fs){this.el=el;this.cv=$('canvas',el);const gl=this.gl=this.cv.getContext('webgl2',{antialias:false,preserveDrawingBuffer:true});this.u={};this.dirty=true;if(!gl){this.dead=1;return}
+  const p=this.p=gl.createProgram();for(const [t,s] of [[gl.VERTEX_SHADER,'#version 300 es\nvoid main(){vec2 p=vec2((gl_VertexID<<1)&2,gl_VertexID&2);gl_Position=vec4(p*2.-1.,0,1);}'],[gl.FRAGMENT_SHADER,$(fs).textContent]]){const sh=gl.createShader(t);gl.shaderSource(sh,s.trim());gl.compileShader(sh);if(!gl.getShaderParameter(sh,gl.COMPILE_STATUS))console.error(fs,gl.getShaderInfoLog(sh));gl.attachShader(p,sh)}
+  gl.linkProgram(p);gl.useProgram(p);gl.bindVertexArray(gl.createVertexArray());this.tex=gl.createTexture();
+  this.pt=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,this.pt);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,1,1,0,gl.RGBA,gl.UNSIGNED_BYTE,null);this.fb=gl.createFramebuffer();gl.bindFramebuffer(gl.FRAMEBUFFER,this.fb);gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.TEXTURE_2D,this.pt,0);gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.bindTexture(gl.TEXTURE_2D,this.tex)}
+ loc(n){return this.u[n]??=this.gl.getUniformLocation(this.p,n)}
+ f(n,...v){this.gl['uniform'+v.length+'f'](this.loc(n),...v)}
+ upload(src){const gl=this.gl;if(!gl)return;gl.bindTexture(gl.TEXTURE_2D,this.tex);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,src);gl.generateMipmap(gl.TEXTURE_2D);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);const x=gl.getExtension('EXT_texture_filter_anisotropic');if(x)gl.texParameterf(gl.TEXTURE_2D,x.TEXTURE_MAX_ANISOTROPY_EXT,8);this.dirty=true}
+ draw(fine){const gl=this.gl,r=this.cv.getBoundingClientRect();this.w=r.width;this.h=r.height;const cap=(fine?2.4e6:1.1e6)*K,s=Math.min(devicePixelRatio||1,fine?2:1.5,Math.sqrt(cap/(r.width*r.height))),W=Math.round(r.width*s),H=Math.round(r.height*s);
+  if(this.cv.width!==W||this.cv.height!==H){this.cv.width=W;this.cv.height=H}gl.viewport(0,0,W,H);this.set(W,H);this.f('aa',fine?2:1);this.f('pick',0);gl.drawArrays(gl.TRIANGLES,0,3)}
+ set(W,H){const gl=this.gl,c=this.cam;this.f('res',W,H);this.f('off',...this.off);this.f('foc',this.foc||1);this.f('ro',...c.ro);gl.uniformMatrix3fv(this.loc('cam'),false,c.m);this.uni()}
+ at(x,y){const gl=this.gl;if(!gl||!this.cam)return[0,0,0];const r=this.cv.getBoundingClientRect(),k=this.cv.width/r.width;this.set(this.cv.width,this.cv.height);this.f('pick',1);this.f('pk',(x-r.left)*k,(r.height-(y-r.top))*k);gl.bindFramebuffer(gl.FRAMEBUFFER,this.fb);gl.viewport(0,0,1,1);gl.drawArrays(gl.TRIANGLES,0,3);const o=new Uint8Array(4);gl.readPixels(0,0,1,1,gl.RGBA,gl.UNSIGNED_BYTE,o);gl.bindFramebuffer(gl.FRAMEBUFFER,null);return o}
+ px(p){const c=this.cam,d=V(p,c.ro),z=this.ext?this.ext:dot(d,c.F)/this.foc,r=this.cv.getBoundingClientRect();return[r.width/2+(dot(d,c.R)/z+this.off[0])*r.height/2,r.height/2-(dot(d,c.U)/z+this.off[1])*r.height/2]}
+ ray(x,y,h){const r=this.cv.getBoundingClientRect(),u=[((x-r.left)-r.width/2)/r.height*2-this.off[0],(r.height/2-(y-r.top))/r.height*2-this.off[1]],c=this.cam,d=[0,1,2].map(i=>c.R[i]*u[0]+c.U[i]*u[1]+c.F[i]*this.foc),t=(h-c.ro[1])/d[1];return[c.ro[0]+d[0]*t,c.ro[2]+d[2]*t]}
+}
+let K=1,slow=0,paused=still;
+const ease=(a,b,k,dt)=>Math.abs(b-a)<.0008?b:a+(b-a)*(1-Math.exp(-dt*(still?999:k)));
+
+
+const R=new Scene(document.body,'#fs');
+{const T=768,c=document.createElement('canvas');c.width=c.height=T;const g=c.getContext('2d');
+ R.paint=()=>{g.filter='none';g.fillStyle='#000';g.fillRect(0,0,T,T);g.filter='blur(5px)';g.fillStyle='#fff';g.save();
+  if(cur.ex){g.translate(T*.17,T*.17);g.scale(T*.66/100,T*.66/100);g.fill(new Path2D(MOON))}
+  else{const w=[...cur.name.toUpperCase()].slice(0,6).join('')||'?';g.textAlign='center';g.textBaseline='alphabetic';let s=T*.46;const f=()=>g.font=`700 ${s}px "Instrument Sans","Arial Black",Arial,sans-serif`;f();const m=g.measureText(w).width;s=Math.min(s,s*T*.7/m);f();const b=g.measureText(w);g.fillText(w,T/2,T/2+(b.actualBoundingBoxAscent-b.actualBoundingBoxDescent)/2)}
+  g.restore();g.filter='none';R.upload(c)}}
+const goal=c=>{const seg=[],hold=c.load||!c.hold?[]:c.hold;let a=0;for(let i=0;i<10;i++){const p=hold[i]||0,s=Math.min(p,100)/100*Math.PI*2;seg.push(a+s/2,p?Math.max(s/2-.012,.006):.001,p?Math.min(.30,.03+.9*p/100):-.06);a+=s}
+ const lk=(v,s)=>v===true?Math.PI/2:v===false?.35*s:.95*s;
+ return{seg,pool:c.liq==null?0:Math.min(.97,Math.max(.03,Math.sqrt(c.liq/33000))),dev:Math.min(.15,(c.dev||0)/100*.45),perm:[lk(c.mint,1),lk(c.frz,-1)],buy:c.buy==null||!(c.buy+c.sell)?.5:c.buy/(c.buy+c.sell)}};
+const D=goal(cur);let to=goal(cur),spin=0,spinTo=0,clock=0,painted=cur;
+// chapters: elevation, distance, roll, gap between layers, focused layer, opened
+const K0=[[60,5.5,-.30,0,2,0],[25,10.6,-.13,1.0,2,1],[50,5.0,.10,3,0,1],[40,5.0,.06,3,1,1],[44,5.0,-.05,3,2,1],[52,5.0,.05,3,3,1],[38,5.0,-.06,3,4,1]];
+const cl=[.155,.07,-.01,-.09,-.16];let sc=0,scT=0,secs=[];
+const readScroll=()=>{const h=innerHeight,y=scrollY;let v=0;for(let i=0;i<secs.length-1;i++){const a=secs[i].offsetTop,b=secs[i+1].offsetTop;const f=Math.min(1,Math.max(0,(y-(b-h*.92))/(h*.72)));if(f>0)v=Math.max(v,i+f*f*(3-2*f))}scT=v};
+R.foc=3.4;
+R.frame=()=>{const i=Math.min(5,Math.floor(sc)),f=sc-i,k=K0[i].map((a,j)=>a+(K0[i+1][j]-a)*f);if(small()&&sc>1)k[3]=1+10*Math.min(1,sc-1);R.k=k;const r=R.cv.getBoundingClientRect(),asp=r.width/r.height,m=small(),wide=sc<1?1-Math.min(1,sc):0;
+ const e=k[0]*Math.PI/180,dist=Math.max(k[1],m?7.6:0,R.foc*(m?1.17:1)/(asp*(m?1:.62)))*(m&&sc>.5&&sc<1.6?1.45:1),ty=(cl[2])+k[3]*(2-k[4]);R.off=m?[0,.44]:[asp*.37,.03];
+ const c=aim([0,ty+Math.sin(e)*dist,Math.cos(e)*dist],[0,ty+(sc>1.5?.05:0),0]),cr=Math.cos(k[2]),sr=Math.sin(k[2]),R2=c.R.map((v,j)=>v*cr+c.U[j]*sr),U2=c.U.map((v,j)=>v*cr-c.R[j]*sr);c.R=R2;c.U=U2;c.m=[...R2,...U2,...c.F];R.cam=c;R.ys=cl.map((v,j)=>v+k[3]*(2-j))};
+
+R.uni=()=>{const gl=R.gl,k=R.k,a=.34*Math.sin(clock*.32)+spin;R.f('g',Math.min(1,k[5]));R.f('pool',D.pool);R.f('dev',D.dev);R.f('buy',D.buy);R.f('T',clock);R.f('cs',Math.cos(a));R.f('sn',Math.sin(a));gl.uniform1fv(R.loc('ys'),R.ys);gl.uniform3fv(R.loc('seg'),D.seg);R.f('perm',...D.perm);
+ const c=painted,q=v=>c.load||v==null?2:v?1:0;R.f('permOk',q(c.mint),q(c.frz));R.f('okA',q(c.top==null?null:c.top<30),c.dev>=10?0:1);R.f('okB',c.liq>1e4?1:0);R.f('okT',c.load||c.buy==null||!(c.buy+c.sell)?0:1)};
+R.step=dt=>{const b=sc+spin+D.pool+D.dev+D.buy+D.perm[0]+D.perm[1]+D.seg[2];sc=ease(sc,scT,7,dt);spin=ease(spin,spinTo,5,dt);if(painted!==cur&&(Math.abs(spinTo-spin)<Math.PI||still)){painted=cur;R.paint()}
+ const go=painted===cur?6:0;for(const k of ['pool','dev','buy'])D[k]=ease(D[k],to[k],go,dt);for(const k of ['seg','perm'])D[k]=D[k].map((v,i)=>ease(v,to[k][i],go,dt));if(!paused)clock+=dt;
+ return !paused||b!==sc+spin+D.pool+D.dev+D.buy+D.perm[0]+D.perm[1]+D.seg[2]};
+
+
+
+/* ---- reading the real thing ---- */
+const get=async u=>{const r=await fetch(u,{signal:AbortSignal.timeout(12000)});if(!r.ok)throw Error(r.status);return r.json()};
 const web=u=>typeof u!=='string'?null:u.startsWith('ipfs://')?'https://ipfs.io/ipfs/'+u.slice(7):u.startsWith('https://')?u:null;
-async function meta(mint,uri){if(!web(uri))return;try{const j=await get(web(uri)),t=db.t[mint];if(!t)return;const n=j.symbol||j.name;if(n&&t.name==='Unnamed token')t.name=String(n).slice(0,24);t.img=web(j.image);t.social=!!(j.twitter||j.telegram||j.website);later()}catch{}}
-function picture(t){$('#pic')?.remove();lensImage(null);if(!t.img)return;const i=el('img');i.id='pic';i.alt=t.name+' picture';i.referrerPolicy='no-referrer';i.src=t.img;i.onerror=()=>i.remove();$('#orb').append(i);
-const x=new Image();x.crossOrigin='anonymous';x.onload=()=>{Object.defineProperty(t,'picture',{value:x,configurable:true});if(sel===t.mint&&lensImage(x))i.style.opacity=0};x.src=t.img}
-let lensImage=()=>false;
-let due;const later=()=>{due||=setTimeout(()=>{due=0;if($('#list').matches(':hover'))return later();save();stats();if(view==='live'||view==='wal')render()},1200)}
-async function poll(){if(!db.w.length)return;for(let i=0;i<db.w.length;i+=30){try{const a=db.w.slice(i,i+30),x=await get('https://api.dexscreener.com/tokens/v1/solana/'+a.join(','));
-a.forEach(m=>{price(m,x);const t=db.t[m];t.base??=t.last;if(t.base&&Math.abs(t.last/t.base-1)>=+$('#thr').value){toast(`${t.name} moved ${fmt((t.last/t.base-1)*100)} since your last alert level`);t.base=t.last}})}catch{toast('Watchlist update failed. Retrying in 30 seconds.')}}save();if(view!=='live'&&view!=='smart')render()}
+async function check(m){const c=cache.get(m)||{addr:m,name:db.t[m]?.name||m.slice(0,4)+'…'+m.slice(-4)};cache.set(m,c);if(c.busy)return c;c.busy=true;if(!c.at)c.load=true;
+ const [a,b]=await Promise.allSettled([get('https://api.dexscreener.com/tokens/v1/solana/'+m),get(`https://api.rugcheck.xyz/v1/tokens/${m}/report`)]);
+ const p=a.status==='fulfilled'&&Array.isArray(a.value)?a.value.filter(p=>p.baseToken?.address===m).sort((x,y)=>(y.liquidity?.usd||0)-(x.liquidity?.usd||0))[0]:null,r=b.status==='fulfilled'?b.value:null;
+ const t=db.t[m]||{};c.busy=c.load=false;c.at=Date.now();
+ c.fresh=!p&&!r&&!!t.creator&&Date.now()-t.seen<36e5;c.fail=!p&&!r&&!c.fresh?(a.status==='rejected'?'net':'none'):null;c.tries=c.fresh?(c.tries||0)+1:0;
+ c.name=p?.baseToken?.symbol||t.name&&t.name!==m.slice(0,6)&&t.name||r?.tokenMeta?.symbol||c.name;c.img=t.img||web(p?.info?.imageUrl)||web(r?.fileMeta?.image);
+ c.cap=p?.marketCap??p?.fdv??null;c.liq=p?.liquidity?.usd??null;c.buy=p?.txns?.h1?.buys??null;c.sell=p?.txns?.h1?.sells??null;
+ c.curve=m.endsWith('pump')&&!t.migrated&&(!p||p.dexId==='pumpfun');
+ const au=k=>r&&k in r?!r[k]:r?.token&&k in r.token?!r.token[k]:null;c.mint=au('mintAuthority');c.frz=au('freezeAuthority');
+ c.creator=t.creator||r?.creator||null;const sup=+r?.token?.supply;c.dev=sup>0&&r.creatorBalance!=null?r.creatorBalance/sup*100:null;
+ c.top=null;c.hold=null;c.pooled=false;if(Array.isArray(r?.topHolders)&&r.topHolders.length){const known=r.knownAccounts||{},pool=new Set((r.markets||[]).flatMap(k=>[k.pubkey,k.liquidityA,k.liquidityB]).filter(Boolean));let h=r.topHolders.filter(x=>x.pct>0);const n=h.length,amm=x=>[x.address,x.owner].some(k=>k&&(pool.has(k)||/amm|pool|market/i.test(known[k]?.type||'')));h=h.filter(x=>!amm(x));if(c.curve&&h.length===n&&h[0]?.pct>50)h=h.slice(1);c.pooled=h.length<n;
+  if(h.length){c.hold=h.map(x=>x.pct).sort((x,y)=>y-x).slice(0,10);c.top=Math.min(100,c.hold.reduce((x,y)=>x+y,0))}}
+ c.risks=[...(r?.rugged?['Marked as rugged']:[]),...(r?.risks||[]).filter(k=>k.level==='danger').map(k=>k.name)].slice(0,4);
+ if(p||r)rec(m,{name:c.name,...(c.creator?{creator:c.creator}:{}),...(c.img?{img:c.img}:{})});
+ const seen=madeBy(c.creator),ct=Array.isArray(r?.creatorTokens)?r.creatorTokens.filter(k=>k.mint!==m).length+1:0;c.made=c.creator?Math.max(seen,ct,1):null;
+ if(+p?.priceUsd&&db.t[m]){const x=db.t[m];x.first??=+p.priceUsd;x.at??=Date.now();x.last=+p.priceUsd;x.liq??=p.liquidity?.usd}
+ save();return c}
+async function open(m,push=true){if(push&&location.hash!=='#/coin/'+m)history.pushState(null,'','#/coin/'+m);
+ const had=cache.get(m),job=check(m),c=cache.get(m);if(cur!==c){cur=c;spinTo+=Math.PI*2}to=goal(c);text();R.dirty=true;await job;if(cur!==c)return rows();if(!had||painted===c)R.paint();to=goal(c);text();rows();R.dirty=true;if(c.fresh&&c.tries<8)setTimeout(()=>cur===c&&open(m,false),12000);if(c.fail)say(c.fail==='net'?'Couldn’t reach the coin data right now. Try again in a minute.':'Nothing found there. Make sure it’s a coin address, not a wallet.')}
+const say=t=>$('#say').textContent=t;
+
+/* ---- words ---- */
+const text=()=>{const c=cur,{off,unk,l}=tally(c),nm=esc(c.name),s=$('#sum');const warn=!off&&c.risks?.length;s.className='ch x '+(warn||off>1?'off':c.load||unk?'unk':'');
+ $('#sum>div').innerHTML=`<p class="k">${nm}${c.ex?', an example coin':''}</p><h2>${c.load?'Checking…':c.fail?'Nothing to show':off?`${off} of 5 layers look off`:c.risks?.length?'RugCheck raised a warning':c.fresh?'Too new to check':unk?`${5-unk} of 5 layers look fine`:'Nothing looks off'}</h2><p class="d">${c.load?'Reading holders, pool, locks and trades.':c.fail?(c.fail==='net'?'The coin data didn’t load.':'We found no coin at this address.'):(warn?'':c.fresh?`It launched moments ago, so the checks haven’t caught up. This page looks again by itself.`:unk?`We couldn’t check ${unk===1?'one layer':unk+' layers'}, so treat ${unk===1?'it':'them'} as unknown. `:'')+(off?'Keep scrolling to see each one up close.':unk||warn?'':'All five layers pass. That’s a good start, not a guarantee.')}</p>${c.risks?.length?`<p class="flag">RugCheck warns: ${esc(c.risks.join(', '))}</p>`:''}${c.ex?'':`<div class="act"><button type="button" id="copy">Copy address</button><button type="button" id="again">Check again</button><a href="tools.html#/coin/${c.addr}">Chart and full report</a>${c.creator?`<a href="tools.html#/creator/${esc(c.creator)}">Creator page</a>`:''}</div>`}`;
+ $('#copy')&&($('#copy').onclick=e=>navigator.clipboard.writeText(c.addr).then(()=>e.target.textContent='Copied',()=>e.target.textContent=c.addr));$('#again')&&($('#again').onclick=()=>open(c.addr,false));
+ $$('.l').forEach((s,i)=>{const x=l[i];s.className='ch x l '+x.s;$('div',s).innerHTML=`<p class="k"><i></i>${NM[i]}${x.s==='off'?'<span>Looks off</span>':x.s==='unk'&&!c.load?'<span>Unknown</span>':''}</p><h2>${esc(x.h)}</h2><p class="d">${esc(x.d)}</p><p class="w">${esc(x.w)}</p>`});
+ $('#who b').textContent=c.ex?'Example':c.name;$$('#segs button').forEach((b,i)=>{b.classList.toggle('off',l[i].s==='off');b.classList.toggle('unk',l[i].s==='unk')});
+ const on=!c.ex&&db.w.includes(c.addr);$('#watch').textContent=on?'Watching':'Watch';$('#watch').setAttribute('aria-pressed',on);$('#watch').disabled=!!c.ex;$('#watch').style.opacity=c.ex?.45:1};
+const pic=t=>`<span class="ic" data-n="${esc([...(t.name||'?')][0].toUpperCase())}">${t.img?`<img src="${esc(t.img)}" alt="" loading="lazy" referrerpolicy="no-referrer">`:esc([...(t.name||'?')][0].toUpperCase())}</span>`;
+document.addEventListener('error',e=>{if(e.target.matches?.('.ic img'))e.target.replaceWith(e.target.parentNode.dataset.n)},true);
+const ago=t=>{const s=(Date.now()-t)/1e3;return s<60?'just now':s<3600?Math.floor(s/60)+' min ago':s<86400?Math.floor(s/3600)+' hr ago':Math.floor(s/86400)+' days ago'};
+const worth=t=>{const c=cache.get(t.mint);return c?.cap?usd(c.cap):t.cap?Math.round(t.cap)+' SOL':''};
+
+/* ---- the list and the live feed ---- */
+let flt='new',feed=[],moved=[],paused_=false;
+const list=()=>flt==='new'?feed:flt==='mig'?moved:db.w.slice().reverse();
+const rows=()=>{const L=list().map(m=>db.t[m]).filter(Boolean).slice(0,30);$('#rows').innerHTML=L.map(t=>{const c=cache.get(t.mint),ok=c&&c.at&&!c.fail,n=madeBy(t.creator),y=ok?tally(c):null;return`<button type="button" class="r" data-m="${esc(t.mint)}">${pic(t)}<b>${esc(t.name)}</b><span class="n">${worth(t)}</span>${y?`<span class="marks" aria-hidden="true">${y.l.map(x=>`<i class="${x.s}"></i>`).join('')}</span><span class="v ${y.off||c.risks?.length?'off':''}">${verdict(c)}</span>`:`<span>${t.seen?ago(flt==='mig'&&t.movedAt||t.seen):''}</span><span class="v">${n>1?n+' by this creator':'Take it apart'}</span>`}<svg class="go" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M7 3l7 7-7 7"/></svg></button>`}).join('')||`<p>${{new:'Waiting for the next launch. It usually takes a few seconds.',mig:'No coin has moved to an open pool since you got here. They show up as it happens.',w:'You aren’t watching any coins yet. Take one apart, then press Watch.'}[flt]}</p>`};
+$('#rows').onclick=e=>{const b=e.target.closest('.r');if(b){open(b.dataset.m);jump(1)}};
+let due;const later=()=>{dirtyDb=true;due||=setTimeout(()=>{due=0;if(dirtyDb)save();if($('#rows').matches(':hover')||$('#rows').contains(document.activeElement))return;rows()},1500)};
+async function meta(m,uri){const u=web(uri);if(!u)return;try{const j=await get(u),t=db.t[m];if(!t)return;t.img=web(j.image);t.social=!!(j.twitter||j.telegram||j.website);later()}catch{}}
+const status=t=>$('#status').textContent=t;let ws;
 function connect(){ws=new WebSocket('wss://pumpportal.fun/api/data');
-ws.onopen=()=>{connect.wait=0;$('#status').textContent=paused?'Feed paused':'Live feed connected';['subscribeNewToken','subscribeMigration'].forEach(method=>ws.send(JSON.stringify({method})))};
-ws.onclose=()=>{connect.wait=Math.min((connect.wait||2500)*2,60000);$('#status').textContent=`Feed disconnected. Retrying in ${connect.wait/1000} seconds.`;setTimeout(connect,connect.wait)};
-ws.onmessage=e=>{let d;try{d=JSON.parse(e.data)}catch{return}if(!d.mint)return;
-if(d.txType==='create'){if(paused)return;rec(d.mint,{name:d.symbol||d.name||db.t[d.mint]?.name||'Unnamed token',creator:d.traderPublicKey,cap:d.marketCapSol,buy:d.solAmount});feed=[d.mint,...feed.filter(m=>m!==d.mint)].slice(0,60);meta(d.mint,d.uri)}
-else{const t=rec(d.mint,{migrated:true});if(db.w.includes(d.mint))toast(t.name+' migrated to a pool')}
-const k=Object.keys(db.t);if(k.length>1500)k.filter(m=>!db.w.includes(m)&&!feed.includes(m)&&m!==sel).slice(0,300).forEach(m=>delete db.t[m]);
-later()}}
-document.querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>{view=b.dataset.v;document.querySelectorAll('[data-v]').forEach(x=>x.setAttribute('aria-pressed',x===b));render()});
-$('#q').oninput=$('#sort').onchange=render;for(const i of ['fage','fcap','fdev','fsoc'])$('#'+i).onchange=render;
-$('#pause').onclick=e=>{paused=!paused;e.target.textContent=paused?'Resume feed':'Pause feed';$('#status').textContent=paused?'Feed paused':ws.readyState===1?'Live feed connected':'Connecting…'};
-$('#find').onsubmit=e=>{e.preventDefault();const m=$('#mint').value.trim();/^[1-9A-HJ-NP-Za-km-z]{32,44}$/.test(m)?inspect(m):toast('That is not a valid Solana mint address.')};
-$('#exp').onclick=()=>{const a=el('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(db,null,1)],{type:'application/json'}));a.download='launch-lens-data.json';a.click()};
-$('#stage').onpointermove=e=>{const r=e.currentTarget.getBoundingClientRect(),o=$('#orb').style;o.setProperty('--y',((e.clientX-r.left)/r.width-.5)*20+'deg');o.setProperty('--x',(.5-(e.clientY-r.top)/r.height)*20+'deg')};
-(()=>{const c=document.createElement('canvas'),gl=c.getContext('webgl');if(!gl)return;c.width=c.height=640;c.setAttribute('aria-hidden','true');
-const pr=gl.createProgram();for(const [type,src] of [[gl.VERTEX_SHADER,'attribute vec2 a;varying vec2 v;void main(){v=a;gl_Position=vec4(a,0,1);}'],[gl.FRAGMENT_SHADER,`precision mediump float;varying vec2 v;uniform float t;uniform vec2 m;uniform sampler2D u;uniform float has;
-vec3 bg(vec2 p){p+=.18*vec2(sin(p.y*3.+t),cos(p.x*3.-t*.8));float k=sin(p.x*2.6+p.y*2.+t*.5)*.5+.5;vec3 c=mix(vec3(.14,.28,.91),vec3(.5,.83,1.),k);return mix(c,vec3(1.,.55,.28),smoothstep(.3,1.,sin(p.y*3.-p.x+t*.7)));}
-void main(){float r=length(v);vec3 n=vec3(v,sqrt(max(0.,1.-r*r)));vec2 p=v*(.45+.55*r*r*r)-m*.25;vec3 c=vec3(bg(p*1.06).r,bg(p).g,bg(p*.94).b);
-c+=pow(max(0.,dot(n,normalize(vec3(-.5+m.x,.7+m.y,.6)))),28.)*.9+pow(r,5.)*.45;vec2 q=v*(1.25+.9*r*r*r)-m*.15;if(has>.5&&max(abs(q.x),abs(q.y))<1.)c=mix(c,texture2D(u,q*vec2(.5,-.5)+.5).rgb,smoothstep(.95,.55,r));gl_FragColor=vec4(c,1.);}`]]){const sh=gl.createShader(type);gl.shaderSource(sh,src);gl.compileShader(sh);gl.attachShader(pr,sh)}
-gl.linkProgram(pr);if(!gl.getProgramParameter(pr,gl.LINK_STATUS))return;gl.useProgram(pr);gl.viewport(0,0,640,640);gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW);gl.enableVertexAttribArray(0);gl.vertexAttribPointer(0,2,gl.FLOAT,false,0,0);
-const T=gl.getUniformLocation(pr,'t'),M=gl.getUniformLocation(pr,'m'),still=matchMedia('(prefers-reduced-motion: reduce)');let mx=0,my=0;
-$('#stage').addEventListener('pointermove',e=>{const b=e.currentTarget.getBoundingClientRect();mx=(e.clientX-b.left)/b.width-.5;my=.5-(e.clientY-b.top)/b.height});
-const draw=ms=>{gl.uniform1f(T,still.matches?1:ms/1800);gl.uniform2f(M,mx,my);gl.drawArrays(gl.TRIANGLES,0,3);requestAnimationFrame(draw)};const H=gl.getUniformLocation(pr,'has');gl.bindTexture(gl.TEXTURE_2D,gl.createTexture());for(const k of [gl.TEXTURE_WRAP_S,gl.TEXTURE_WRAP_T])gl.texParameteri(gl.TEXTURE_2D,k,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);
-lensImage=x=>{gl.uniform1f(H,0);if(!x)return false;try{gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,x);gl.uniform1f(H,1);return true}catch{return false}};$('#orb').append(c);$('#orb').style.background='none';draw(0)})();
-const phone=matchMedia('(max-width:800px)');const closeSheet=()=>{const open=document.body.classList.contains('sheet');document.body.classList.remove('sheet');if(open&&phone.matches)($('#list [aria-pressed=true]')||$('#mint')).focus()};$('#close').onclick=()=>{closeSheet();history.pushState(null,'',location.pathname)};addEventListener('keydown',e=>e.key==='Escape'&&closeSheet());
-addEventListener('offline',()=>$('#status').textContent="You're offline. Saved coins are still here.");addEventListener('online',()=>$('#status').textContent='Back online. Reconnecting…');
-setInterval(()=>{if(view==='live'&&!$('#list').matches(':hover')&&!$('#list').contains(document.activeElement))render()},30000);
-render();connect();function route(){const m=location.hash.match(/^#(?:\/(coin|creator)\/)?([1-9A-HJ-NP-Za-km-z]{32,44})$/);if(!m){closeSheet();if(location.hash)toast('That address is not valid.');return}m[1]==='creator'?creatorPage(m[2]):inspect(m[2])}
-addEventListener('popstate',route);if(location.hash)route();setInterval(poll,30000);setInterval(follow,60000);
-</script></body></html>
+ ws.onopen=()=>{connect.wait=0;status(paused_?'Paused.':'Live. New coins appear as they launch.');for(const method of ['subscribeNewToken','subscribeMigration'])ws.send(JSON.stringify({method}))};
+ ws.onclose=()=>{connect.wait=Math.min((connect.wait||2500)*2,60000);status(`The launch feed dropped. Trying again in ${connect.wait/1e3} seconds.`);setTimeout(connect,connect.wait)};
+ ws.onmessage=e=>{let d;try{d=JSON.parse(e.data)}catch{return}if(!ADDR.test(d.mint||''))return;
+  if(d.txType==='create'){if(paused_)return;rec(d.mint,{name:String(d.symbol||d.name||'Unnamed').slice(0,24),creator:d.traderPublicKey,cap:d.marketCapSol,buy:d.solAmount});feed=[d.mint,...feed.filter(m=>m!==d.mint)].slice(0,60);meta(d.mint,d.uri)}
+  else if(d.txType==='migrate'||d.pool){rec(d.mint,{migrated:true,movedAt:Date.now()});moved=[d.mint,...moved.filter(m=>m!==d.mint)].slice(0,40);if(db.t[d.mint].name===d.mint.slice(0,6))check(d.mint).then(rows)}else return;
+  const k=Object.keys(db.t);if(k.length>1500)k.filter(m=>!db.w.includes(m)&&!feed.includes(m)&&!moved.includes(m)&&m!==cur.addr).slice(0,300).forEach(m=>delete db.t[m]);later()}}
+
+/* ---- new launches drop in from the top ---- */
+let shown=null,hold=false;const drop=$('#drop');
+const nextDrop=()=>{const m=feed.find(m=>m!==shown&&m!==cur.addr);if(!m||hold||paused_||small()&&sc>.4||document.hidden||scrollY>$('#feed').offsetTop-innerHeight*.5||document.activeElement===$('#q'))return setTimeout(nextDrop,1200);
+ shown=m;const t=db.t[m],n=madeBy(t.creator);drop.innerHTML=`${pic(t)}<span class="t"><b>${esc(t.name)}</b><span>Just launched${t.cap?', '+Math.round(t.cap)+' SOL':''}</span></span><span class="v ${n>4?'off':''}">${n>1?n+' by creator':'Open'}</span>`;drop.classList.add('in');
+ const away=()=>{if(hold)return setTimeout(away,800);drop.classList.remove('in');setTimeout(nextDrop,3200)};setTimeout(away,4800)};
+drop.onpointerenter=drop.onfocus=()=>hold=true;drop.onpointerleave=drop.onblur=()=>hold=false;drop.onclick=()=>{hold=false;drop.classList.remove('in');drop.blur();open(shown);jump(1)};setTimeout(nextDrop,1200);
+
+/* ---- controls ---- */
+const jump=i=>scrollTo({top:i===0?0:i>6?$('#feed').offsetTop:secs[i].offsetTop+innerHeight*.02,behavior:still?'auto':'smooth'});
+$('#segs').innerHTML=NM.map(n=>`<button type="button">${n}</button>`).join('');$$('#segs button').forEach((b,i)=>b.onclick=()=>jump(i+2));
+const step=d=>{const L=[...new Set([...list(),...feed,...cache.keys()])];if(!L.length)return say('Waiting for the first launch to come in.');const i=L.indexOf(cur.addr);open(L[(i<0?(d>0?0:L.length-1):i+d+L.length)%L.length])};
+$('#prev').onclick=()=>step(-1);$('#next').onclick=()=>step(1);
+$('#watch').onclick=()=>{if(cur.ex)return;const m=cur.addr;rec(m);db.w=db.w.includes(m)?db.w.filter(x=>x!==m):[...db.w,m];save();text();rows()};
+$('#toFeed').onclick=e=>{e.preventDefault();jump(7)};
+$$('.flt [data-f]').forEach(b=>b.onclick=()=>{flt=b.dataset.f;$$('.flt [data-f]').forEach(x=>x.setAttribute('aria-pressed',x===b));rows()});
+$('#hold').onclick=()=>{paused_=!paused_;$('#hold').textContent=paused_?'Resume':'Pause';status(paused_?'Paused.':ws.readyState===1?'Live. New coins appear as they launch.':'Connecting…')};
+$('form').onsubmit=async e=>{e.preventDefault();const q=$('#q').value.trim();say('');if(!q){say('Paste a coin address or type a name first.');return}$('#q').blur();
+ if(ADDR.test(q)){open(q);return jump(1)}
+ say('Looking for '+q+'…');try{const j=await get('https://api.dexscreener.com/latest/dex/search?q='+encodeURIComponent(q)),k=q.replace(/^\$/,'').toLowerCase(),P=(j.pairs||[]).filter(p=>p.chainId==='solana'&&ADDR.test(p.baseToken?.address||'')),ex=P.filter(p=>[p.baseToken.symbol,p.baseToken.name].some(s=>(s||'').toLowerCase()===k)),p=(ex.length?ex:P).sort((a,b)=>(b.liquidity?.usd||0)-(a.liquidity?.usd||0))[0];
+  if(!p)return say('No Solana coin found by that name. Try pasting its address.');say('Names can be copied. This is the one with the biggest pool, so check the address.');rec(p.baseToken.address,{name:p.baseToken.symbol});open(p.baseToken.address);jump(1)}catch{say('Search isn’t answering right now. Try pasting the address.')}};
+const route=()=>{const h=location.hash,m=h.match(/^#(?:\/(coin|creator)\/)?([1-9A-HJ-NP-Za-km-z]{32,44})$/);if(m?.[1]==='creator')return location.replace('tools.html'+h);if(m){open(m[2],false);return true}if(!cur.ex){cur=EX;spinTo-=Math.PI*2;to=goal(cur);text();R.dirty=true}};
+addEventListener('popstate',route);
+
+secs=$$('main>section');text();rows();R.paint();
+document.fonts?.load('700 40px "Instrument Sans"').then(()=>{if(!cur.ex)R.paint()}).catch(()=>{});
+const mark=()=>{readScroll();const a=Math.round(scT)-2;$$('#segs button').forEach((b,i)=>b.setAttribute('aria-current',i===a&&scrollY<$('#feed').offsetTop-innerHeight*.6));$('#bar').classList.toggle('away',scrollY>$('#feed').offsetTop-innerHeight*.35);R.dirty=true};
+addEventListener('scroll',mark,{passive:true});addEventListener('resize',mark);mark();sc=scT;
+let last=0,fine=false,idle=0;
+function tick(now){requestAnimationFrame(tick);if(R.dead||scrollY>$('#feed').offsetTop+20)return;const gap=now-last,dt=last?Math.min(.05,gap/1000):.016;last=now;
+ if(gap>27&&gap<500){if(++slow>12&&K>.3){K*=.75;slow=0}}else if(slow>0)slow-=.25;
+ const mv=R.step(dt);if(mv||R.dirty){R.dirty=false;fine=false;idle=now;R.frame();R.draw(false)}else if(!fine&&now-idle>140){fine=true;R.frame();R.draw(true)}}
+if(R.dead)$('#say').textContent='3D is turned off in this browser. Everything else still works.';requestAnimationFrame(tick);
+
+connect();if(route())setTimeout(()=>jump(1),300);setInterval(()=>{if(!$('#rows').matches(':hover')&&!$('#rows').contains(document.activeElement))rows()},30000);
+}</script></body></html>
