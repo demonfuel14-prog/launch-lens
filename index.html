@@ -185,13 +185,14 @@ const rec=(m,x={})=>db.t[m]=Object.assign(db.t[m]||{mint:m,seen:Date.now(),name:
 const madeBy=w=>w?Object.values(db.t).filter(t=>t.creator===w).length:0;
 
 /* ---- one coin, as the page understands it. null always means "couldn't check" ---- */
+const MAYHEM='BwWK17cbHxwWBKZkUYvzxLcNQ1YVyaFezduWbtm2de6s'; // holds ~half the supply of every Pump.fun Mayhem-mode coin
 const EX={ex:true,name:'Halfmoon',cap:9100,liq:2300,top:71,hold:[17.8,13.5,10.3,7.8,5.9,4.5,3.4,2.6,2,1.5],dev:18.4,mint:true,frz:true,buy:64,sell:141,made:14,risks:[]};
 const cache=new Map();let cur=EX;
 const layers=c=>{const L=(s,h,d='',w='')=>({s,h,d,w});if(c.load)return NM.map(()=>L('unk','Checking…'));const n=c.name,out=[];
  out.push(c.made==null?L('unk','Creator unknown','We couldn’t find which wallet made this coin.'):c.made<=1?L('ok','First one seen',`We haven’t seen another coin from this creator.`,'A short history is normal. It isn’t proof of anything, good or bad.'):L(c.made<5?'ok':'off',c.made+' launches',`${n} is one of ${c.made} coins we know of from the same creator.`,c.made<5?'A few launches is common. Check how the others ended.':'People who launch this often usually move on fast. Check how their last few ended.'));
  const dv=c.dev==null?'We couldn’t check what the creator still holds.':`The creator holds ${pc(c.dev)}, shown as the post in the middle.`;
- out.push(c.top==null?L('unk','Holders not checked',c.dev==null?'RugCheck has no holder list for this coin yet.':dv):L(c.top<30&&!(c.dev>=10)?'ok':'off',`${pc(c.top)} in ${c.hold.length} wallet${c.hold.length===1?'':'s'}`,dv,(c.top<30?'Each block is one wallet. Low, even blocks mean no single holder can sink the price alone.':'Each block is one wallet. When a few tower over the rest, any one of them selling can sink the price.')+(c.pooled?' The trading pool isn’t counted.':'')));
- out.push(c.liq==null?L('unk','No pool to check',c.curve?'This coin is still on its launch curve, so it has no open pool yet.':'We couldn’t find a trading pool with a known size.'):L(c.liq>1e4?'ok':'off',`${usd(c.liq)} in the pool`,c.cap?`That backs a ${usd(c.cap)} market cap.`:'',c.liq>1e4?'The pool is what you sell into. This one can take small sells without a big drop.':'The pool is what you sell into. This one is a puddle, so even small sells will move the price.'));
+ const mhm=c.mayhem?` Pump.fun’s own Mayhem wallet holds another ${pc(c.mayhem)}, which it can trade.`:'';out.push(c.top==null?L('unk','Holders not checked',c.dev==null?'RugCheck has no holder list for this coin yet.':dv):!c.hold.length?L('unk','No holders yet','Only the launch pool holds this coin so far.',mhm):L(c.top<30&&!(c.dev>=10)?'ok':'off',`${pc(c.top)} in ${c.hold.length} wallet${c.hold.length===1?'':'s'}`,dv,(c.top<30?'Each block is one wallet. Low, even blocks mean no single holder can sink the price alone.':'Each block is one wallet. When a few tower over the rest, any one of them selling can sink the price.')+(c.pooled?' The trading pool isn’t counted.':'')+mhm));
+ out.push(c.liq==null?L('unk','No pool to check',c.curve?'This coin is still on its launch curve, so it has no open pool yet.':'We couldn’t find a trading pool with a known size.'):c.idle?L('off','Barely traded',`The pool claims ${usd(c.liq)}, but almost nothing traded against it today.`,'Copycat coins fake a big pool this way. It may not be money you could sell into.'):L(c.liq>1e4?'ok':'off',`${usd(c.liq)} in the pool`,c.cap?`That backs a ${usd(c.cap)} market cap.`:'',c.liq>1e4?'The pool is what you sell into. This one can take small sells without a big drop.':'The pool is what you sell into. This one is a puddle, so even small sells will move the price.'));
  const wd=v=>v==null?'not checked':v?'locked':'open',bad=c.mint===false||c.frz===false;
  out.push(!bad&&(c.mint==null||c.frz==null)?L('unk','Locks not checked',`Printing more coins: ${wd(c.mint)}. Freezing wallets: ${wd(c.frz)}.`):L(bad?'off':'ok',!bad?'Both locked':c.mint===false&&c.frz===false?'Nothing locked':c.mint===false?'Can print more':'Can freeze you',`Printing more coins: ${wd(c.mint)}. Freezing wallets: ${wd(c.frz)}.`,bad?'An open lock means the creator can still use that control on holders.':'The creator gave up both controls, and can’t take them back.'));
  out.push(c.buy==null||!(c.buy+c.sell)?L('unk','No trades to check','We found no trades in the last hour.'):L(c.buy>c.sell?'ok':'off',c.buy>c.sell?'More buying':c.buy===c.sell?'Evenly split':'More selling',`${c.buy.toLocaleString()} buys and ${c.sell.toLocaleString()} sells in the last hour.`,'The ring is one hour of trades. Green is the share that bought, orange is the share that sold.'));
@@ -229,7 +230,7 @@ const R=new Scene(document.body,'#fs');
   g.restore();g.filter='none';R.upload(c)}}
 const goal=c=>{const seg=[],hold=c.load||!c.hold?[]:c.hold;let a=0;for(let i=0;i<10;i++){const p=hold[i]||0,s=Math.min(p,100)/100*Math.PI*2;seg.push(a+s/2,p?Math.max(s/2-.012,.006):.001,p?Math.min(.30,.03+.9*p/100):-.06);a+=s}
  const lk=(v,s)=>v===true?Math.PI/2:v===false?.35*s:.95*s;
- return{seg,pool:c.liq==null?0:Math.min(.97,Math.max(.03,Math.sqrt(c.liq/33000))),dev:Math.min(.15,(c.dev||0)/100*.45),perm:[lk(c.mint,1),lk(c.frz,-1)],buy:c.buy==null||!(c.buy+c.sell)?.5:c.buy/(c.buy+c.sell)}};
+ return{seg,pool:c.liq==null?0:c.idle?.12:Math.min(.97,Math.max(.03,Math.sqrt(c.liq/33000))),dev:Math.min(.15,(c.dev||0)/100*.45),perm:[lk(c.mint,1),lk(c.frz,-1)],buy:c.buy==null||!(c.buy+c.sell)?.5:c.buy/(c.buy+c.sell)}};
 const D=goal(cur);let to=goal(cur),spin=0,spinTo=0,clock=0,painted=cur;
 // chapters: elevation, distance, roll, gap between layers, focused layer, opened
 const K0=[[60,5.5,-.30,0,2,0],[25,10.6,-.13,1.0,2,1],[50,5.0,.10,3,0,1],[40,5.0,.06,3,1,1],[44,5.0,-.05,3,2,1],[52,5.0,.05,3,3,1],[38,5.0,-.06,3,4,1]];
@@ -241,7 +242,7 @@ R.frame=()=>{const i=Math.min(5,Math.floor(sc)),f=sc-i,k=K0[i].map((a,j)=>a+(K0[
  const c=aim([0,ty+Math.sin(e)*dist,Math.cos(e)*dist],[0,ty+(sc>1.5?.05:0),0]),cr=Math.cos(k[2]),sr=Math.sin(k[2]),R2=c.R.map((v,j)=>v*cr+c.U[j]*sr),U2=c.U.map((v,j)=>v*cr-c.R[j]*sr);c.R=R2;c.U=U2;c.m=[...R2,...U2,...c.F];R.cam=c;R.ys=cl.map((v,j)=>v+k[3]*(2-j))};
 
 R.uni=()=>{const gl=R.gl,k=R.k,a=.34*Math.sin(clock*.32)+spin;R.f('g',Math.min(1,k[5]));R.f('pool',D.pool);R.f('dev',D.dev);R.f('buy',D.buy);R.f('T',clock);R.f('cs',Math.cos(a));R.f('sn',Math.sin(a));gl.uniform1fv(R.loc('ys'),R.ys);gl.uniform3fv(R.loc('seg'),D.seg);R.f('perm',...D.perm);
- const c=painted,q=v=>c.load||v==null?2:v?1:0;R.f('permOk',q(c.mint),q(c.frz));R.f('okA',q(c.top==null?null:c.top<30),c.dev>=10?0:1);R.f('okB',c.liq>1e4?1:0);R.f('okT',c.load||c.buy==null||!(c.buy+c.sell)?0:1)};
+ const c=painted,q=v=>c.load||v==null?2:v?1:0;R.f('permOk',q(c.mint),q(c.frz));R.f('okA',q(c.top==null?null:c.top<30),c.dev>=10?0:1);R.f('okB',c.liq>1e4&&!c.idle?1:0);R.f('okT',c.load||c.buy==null||!(c.buy+c.sell)?0:1)};
 R.step=dt=>{const b=sc+spin+D.pool+D.dev+D.buy+D.perm[0]+D.perm[1]+D.seg[2];sc=ease(sc,scT,7,dt);spin=ease(spin,spinTo,5,dt);if(painted!==cur&&(Math.abs(spinTo-spin)<Math.PI||still)){painted=cur;R.paint()}
  const go=painted===cur?6:0;for(const k of ['pool','dev','buy'])D[k]=ease(D[k],to[k],go,dt);for(const k of ['seg','perm'])D[k]=D[k].map((v,i)=>ease(v,to[k][i],go,dt));if(!paused)clock+=dt;
  return !paused||b!==sc+spin+D.pool+D.dev+D.buy+D.perm[0]+D.perm[1]+D.seg[2]};
@@ -253,16 +254,16 @@ const get=async u=>{const r=await fetch(u,{signal:AbortSignal.timeout(12000)});i
 const web=u=>typeof u!=='string'?null:u.startsWith('ipfs://')?'https://ipfs.io/ipfs/'+u.slice(7):u.startsWith('https://')?u:null;
 async function check(m){const c=cache.get(m)||{addr:m,name:db.t[m]?.name||m.slice(0,4)+'…'+m.slice(-4)};cache.set(m,c);if(c.busy)return c;c.busy=true;if(!c.at)c.load=true;
  const [a,b]=await Promise.allSettled([get('https://api.dexscreener.com/tokens/v1/solana/'+m),get(`https://api.rugcheck.xyz/v1/tokens/${m}/report`)]);
- const p=a.status==='fulfilled'&&Array.isArray(a.value)?a.value.filter(p=>p.baseToken?.address===m).sort((x,y)=>(y.liquidity?.usd||0)-(x.liquidity?.usd||0))[0]:null,r=b.status==='fulfilled'?b.value:null;
+ const ps=a.status==='fulfilled'&&Array.isArray(a.value)?a.value.filter(p=>p.baseToken?.address===m).sort((x,y)=>(y.liquidity?.usd||0)-(x.liquidity?.usd||0)):[],p=ps[0]||null,add=f=>ps.reduce((n,q)=>n+(f(q)||0),0),r=b.status==='fulfilled'?b.value:null;
  const t=db.t[m]||{};c.busy=c.load=false;c.at=Date.now();
  c.fresh=!p&&!r&&!!t.creator&&Date.now()-t.seen<36e5;c.fail=!p&&!r&&!c.fresh?(a.status==='rejected'?'net':'none'):null;c.tries=c.fresh?(c.tries||0)+1:0;
  c.name=p?.baseToken?.symbol||t.name&&t.name!==m.slice(0,6)&&t.name||r?.tokenMeta?.symbol||c.name;c.img=t.img||web(p?.info?.imageUrl)||web(r?.fileMeta?.image);
- c.cap=p?.marketCap??p?.fdv??null;c.liq=p?.liquidity?.usd??null;c.buy=p?.txns?.h1?.buys??null;c.sell=p?.txns?.h1?.sells??null;
- c.curve=m.endsWith('pump')&&!t.migrated&&(!p||p.dexId==='pumpfun');
+ c.cap=p?.marketCap??p?.fdv??null;c.liq=p?.liquidity?.usd??null;c.buy=p?add(q=>q.txns?.h1?.buys):null;c.sell=p?add(q=>q.txns?.h1?.sells):null;c.idle=c.liq>5e4&&add(q=>q.volume?.h24)<c.liq*.001;
+ c.curve=!t.migrated&&c.liq==null&&!!(m.endsWith('pump')||r?.launchpad||t.creator);
  const au=k=>r&&k in r?!r[k]:r?.token&&k in r.token?!r.token[k]:null;c.mint=au('mintAuthority');c.frz=au('freezeAuthority');
  c.creator=t.creator||r?.creator||null;const sup=+r?.token?.supply;c.dev=sup>0&&r.creatorBalance!=null?r.creatorBalance/sup*100:null;
- c.top=null;c.hold=null;c.pooled=false;if(Array.isArray(r?.topHolders)&&r.topHolders.length){const known=r.knownAccounts||{},pool=new Set((r.markets||[]).flatMap(k=>[k.pubkey,k.liquidityA,k.liquidityB]).filter(Boolean));let h=r.topHolders.filter(x=>x.pct>0);const n=h.length,amm=x=>[x.address,x.owner].some(k=>k&&(pool.has(k)||/amm|pool|market/i.test(known[k]?.type||'')));h=h.filter(x=>!amm(x));if(c.curve&&h.length===n&&h[0]?.pct>50)h=h.slice(1);c.pooled=h.length<n;
-  if(h.length){c.hold=h.map(x=>x.pct).sort((x,y)=>y-x).slice(0,10);c.top=Math.min(100,c.hold.reduce((x,y)=>x+y,0))}}
+ c.top=null;c.hold=null;c.pooled=false;if(Array.isArray(r?.topHolders)&&r.topHolders.length){const known=r.knownAccounts||{},pool=new Set((r.markets||[]).flatMap(k=>[k.pubkey,k.liquidityA,k.liquidityB]).filter(Boolean));let h=r.topHolders.filter(x=>x.pct>0);const mh=h.find(x=>x.owner===MAYHEM);c.mayhem=mh?mh.pct:0;h=h.filter(x=>x!==mh);const n=h.length,amm=x=>[x.address,x.owner].some(k=>k&&(pool.has(k)||/amm|pool|market/i.test(known[k]?.type||'')));h=h.filter(x=>!amm(x));if(c.curve&&h.length===n&&h[0]?.pct>50)h=h.slice(1);c.pooled=h.length<n;
+  if(h.length||c.pooled){c.hold=h.map(x=>x.pct).sort((x,y)=>y-x).slice(0,10);c.top=Math.min(100,c.hold.reduce((x,y)=>x+y,0))}}
  c.risks=[...(r?.rugged?['Marked as rugged']:[]),...(r?.risks||[]).filter(k=>k.level==='danger').map(k=>k.name)].slice(0,4);
  if(p||r)rec(m,{name:c.name,...(c.creator?{creator:c.creator}:{}),...(c.img?{img:c.img}:{})});
  const seen=madeBy(c.creator),ct=Array.isArray(r?.creatorTokens)?r.creatorTokens.filter(k=>k.mint!==m).length+1:0;c.made=c.creator?Math.max(seen,ct,1):null;
@@ -318,8 +319,8 @@ $$('.flt [data-f]').forEach(b=>b.onclick=()=>{flt=b.dataset.f;$$('.flt [data-f]'
 $('#hold').onclick=()=>{paused_=!paused_;$('#hold').textContent=paused_?'Resume':'Pause';status(paused_?'Paused.':ws.readyState===1?'Live. New coins appear as they launch.':'Connecting…')};
 $('form').onsubmit=async e=>{e.preventDefault();const q=$('#q').value.trim();say('');if(!q){say('Paste a coin address or type a name first.');return}$('#q').blur();
  if(ADDR.test(q)){open(q);return jump(1)}
- say('Looking for '+q+'…');try{const j=await get('https://api.dexscreener.com/latest/dex/search?q='+encodeURIComponent(q)),k=q.replace(/^\$/,'').toLowerCase(),P=(j.pairs||[]).filter(p=>p.chainId==='solana'&&ADDR.test(p.baseToken?.address||'')),ex=P.filter(p=>[p.baseToken.symbol,p.baseToken.name].some(s=>(s||'').toLowerCase()===k)),p=(ex.length?ex:P).sort((a,b)=>(b.liquidity?.usd||0)-(a.liquidity?.usd||0))[0];
-  if(!p)return say('No Solana coin found by that name. Try pasting its address.');say('Names can be copied. This is the one with the biggest pool, so check the address.');rec(p.baseToken.address,{name:p.baseToken.symbol});open(p.baseToken.address);jump(1)}catch{say('Search isn’t answering right now. Try pasting the address.')}};
+ say('Looking for '+q+'…');try{const j=await get('https://api.dexscreener.com/latest/dex/search?q='+encodeURIComponent(q)),k=q.replace(/^\$/,'').toLowerCase(),P=(j.pairs||[]).filter(p=>p.chainId==='solana'&&ADDR.test(p.baseToken?.address||'')),ex=P.filter(p=>[p.baseToken.symbol,p.baseToken.name].some(s=>(s||'').toLowerCase()===k)),V={};(ex.length?ex:P).forEach(p=>V[p.baseToken.address]=(V[p.baseToken.address]||0)+(p.volume?.h24||0));const p=(ex.length?ex:P).sort((a,b)=>V[b.baseToken.address]-V[a.baseToken.address])[0];
+  if(!p)return say('No Solana coin found by that name. Try pasting its address.');say('Names can be copied. This is the most traded one today, so check the address.');rec(p.baseToken.address,{name:p.baseToken.symbol});open(p.baseToken.address);jump(1)}catch{say('Search isn’t answering right now. Try pasting the address.')}};
 const route=()=>{const h=location.hash,m=h.match(/^#(?:\/(coin|creator)\/)?([1-9A-HJ-NP-Za-km-z]{32,44})$/);if(m?.[1]==='creator')return location.replace('tools.html'+h);if(m){open(m[2],false);return true}if(!cur.ex){cur=EX;spinTo-=Math.PI*2;to=goal(cur);text();R.dirty=true}};
 addEventListener('popstate',route);
 
